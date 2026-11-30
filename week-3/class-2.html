@@ -3,14 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Week 3 · Day 2: Long-term memory (index cards)</title>
+<title>Week 3 · Day 2: RAG foundations (index cards)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Patrick+Hand&family=Caveat:wght@500;700&family=Architects+Daughter&family=Gloria+Hallelujah&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/css/deck.css">
 <link rel="stylesheet" href="../assets/css/sketch.css">
 <link rel="stylesheet" href="../assets/css/themes.css">
-<style>h2 + .code, h2 + div > .code { margin-top: 30px; }  /* air between a heading and a code block */</style>
+<style>h2 + .code, h2 + div > .code { margin-top: 30px; }  /* air between a heading and a code block */
+#notes-panel, #btn-notes { display: none !important; }  /* the Q&A notes live in the presenter deck only */</style>
 </head>
 <body>
 
@@ -66,118 +67,279 @@
   </div>
   <div class="pad">
     <div class="eyebrow">Advanced Generative AI</div>
-    <h1>Remember me<br><em>next time</em></h1>
-    <p class="lede">Long-term memory: a store, one namespace per student, memory tools, and a prompt built from what the agent knows.</p>
+    <h1>Find the <em>right</em><br>page</h1>
+    <p class="lede">Week 3: RAG foundations with LlamaIndex. Load, split, embed, store, retrieve and generate, then measure it on 215 real questions.</p>
   </div>
-  <div class="side-block"><div class="label">Today</div><p>Save. Recall.<br>Never mix up.</p></div>
+  <div class="side-block"><div class="label">Today</div><p>Five steps.<br>One query engine.<br>215 test questions.</p></div>
   <div class="accent-bar"></div>
-  <aside class="notes"><div class="qa-head"><b>Questions that may come up</b><span class="time">0:00 to 0:02</span></div><dl>
-    <dt>How is this different from Day 1?</dt><dd>Day 1 memory lived in one thread. Today's memory lasts across every conversation of a student.</dd><dt>Which key do I need?</dt><dd>Only Groq today.</dd><dt>Is this from the docs?</dt><dd>Yes: the LangChain pages 'Long-term memory' and 'Context engineering'.</dd><dt>Is it like ChatGPT's memory?</dt><dd>Yes, the same idea: a few facts about you, kept between chats.</dd>
-  </dl></aside>
 </section>
 
 <!-- ============ 02 ============ -->
 <section class="slide grid-bg">
-  <div class="meta-left"><span class="dot"></span>Two memories</div><div class="slide-num"></div>
+  <div class="meta-left"><span class="dot"></span>The problem</div><div class="slide-num"></div>
   <div class="pad">
-    <div class="eyebrow">Short-term and long-term</div>
-    <h2>A conversation, or a <em>student</em></h2>
-    <table class="tbl">
-      <tr><th></th><th>Short-term (Day 1)</th><th class="acc">Long-term (today)</th></tr>
-      <tr><td>Where</td><td>the checkpointer</td><td>a <b>store</b></td></tr>
-      <tr><td>What</td><td>every message of one conversation</td><td>the facts you choose to keep</td></tr>
-      <tr><td>Lasts</td><td>one thread</td><td>every thread, for that user</td></tr>
-      <tr><td>Example</td><td>"as I said above..."</td><td>"Ram's exam is on 1 December"</td></tr>
-    </table>
+    <div class="eyebrow">Why RAG</div>
+    <h2>The books do not <em>fit</em></h2>
+    <div class="cards cols-3">
+      <div class="card "><div class="k">1</div><h3>1,360 pages</h3><p>Two textbooks: Introduction to Computer Science and Introduction to Python Programming.</p></div>
+      <div class="card hot"><div class="k">2</div><h3>661,141 tokens</h3><p>That is 5.0 context windows of gpt-oss-120b.</p></div>
+      <div class="card "><div class="k">3</div><h3>Even if it fit</h3><p>Context rot (Day 1), slow answers, and every question would cost the whole books.</p></div>
+    </div>
+    <div class="takeaway"><span class="lbl">RAG</span><span><b>Retrieval-Augmented Generation</b> = <b>select</b> for documents: search first, then send <b>only</b> the few pieces that answer the question.</span></div>
   </div>
   <div class="accent-bar"></div>
-  <aside class="notes"><div class="qa-head"><b>Questions that may come up</b><span class="time">0:02 to 0:10</span></div><dl>
-    <dt>Why not keep every message forever?</dt><dd>The context would grow without end. A few chosen facts are small and useful.</dd><dt>Who decides what to keep?</dt><dd>Today the agent, with a save tool and your system prompt. You could also save facts from your own code.</dd><dt>Can I use both?</dt><dd>Yes, and the memory agent does: a checkpointer and a store.</dd><dt>Where is the store kept?</dt><dd>InMemoryStore keeps it in memory. A real app uses a database store with the same methods.</dd>
-  </dl></aside>
 </section>
 
 <!-- ============ 03 ============ -->
 <section class="slide grid-bg">
-  <div class="meta-left"><span class="dot"></span>The store</div><div class="slide-num"></div>
+  <div class="meta-left"><span class="dot"></span>Five steps</div><div class="slide-num"></div>
   <div class="pad">
-    <div class="eyebrow">Part 1 · namespace, key, value</div>
-    <h2>A folder <em>per student</em></h2>
-    <div class="code" style="font-size:24px;padding:28px 38px">store = InMemoryStore()
-store.put(("ram", "memories"), "food", {"fact": "Ram is vegetarian"})     <span class="c"># namespace, key, value</span>
-
-store.get(("ram", "memories"), "food").value        <span class="c"># {"fact": "Ram is vegetarian"}</span>
-store.search(("ram", "memories"))                   <span class="c"># every piece in Ram's folder</span></div>
-    <div class="takeaway"><span class="lbl">The namespace is the wall</span><span>Ram's facts live in <code>(&quot;ram&quot;, &quot;memories&quot;)</code>, Sita's in <code>(&quot;sita&quot;, &quot;memories&quot;)</code>. A search in one folder never sees the other.</span></div>
+    <div class="eyebrow">The RAG pipeline</div>
+    <h2>Index <em>once</em>, search for <em>every</em> question</h2>
+    <svg class="diagram" viewBox="0 0 1760 420" style="margin-top:26px">
+      <text class="tx-lbl" x="0" y="26" style="font-size:20px;text-anchor:start">INDEXING · ONCE</text>
+      <rect class="box" x="0" y="44" width="360" height="110"/><text class="tx-l" x="180" y="94" style="font-size:32px">1. Load</text><text class="tx-s" x="180" y="132" style="font-size:22px">PDF pages → Documents</text>
+      <line class="line" x1="360" y1="99" x2="440" y2="99" marker-end="url(#arrow)"/>
+      <rect class="box" x="440" y="44" width="360" height="110"/><text class="tx-l" x="620" y="94" style="font-size:32px">2. Split</text><text class="tx-s" x="620" y="132" style="font-size:22px">pages → nodes</text>
+      <line class="line" x1="800" y1="99" x2="880" y2="99" marker-end="url(#arrow)"/>
+      <rect class="box" x="880" y="44" width="360" height="110"/><text class="tx-l" x="1060" y="94" style="font-size:32px">3. Embed</text><text class="tx-s" x="1060" y="132" style="font-size:22px">text → numbers</text>
+      <line class="line" x1="1240" y1="99" x2="1320" y2="99" marker-end="url(#arrow)"/>
+      <rect class="box-soft" x="1320" y="44" width="360" height="110"/><text class="tx-l" x="1500" y="94" style="font-size:32px">4. Store</text><text class="tx-s" x="1500" y="132" style="font-size:22px">Qdrant</text>
+      <path class="line" d="M1500 154 C1500 226 620 214 620 282" marker-end="url(#arrow)" style="stroke-dasharray:8 8"/>
+      <text class="tx-lbl" x="0" y="258" style="font-size:20px;text-anchor:start">EVERY QUESTION</text>
+      <rect class="box" x="0" y="282" width="360" height="110"/><text class="tx-l" x="180" y="332" style="font-size:32px">Question</text><text class="tx-s" x="180" y="370" style="font-size:22px">"Can a name start with a digit?"</text>
+      <line class="line" x1="360" y1="337" x2="440" y2="337" marker-end="url(#arrow)"/>
+      <rect class="box-acc" x="440" y="282" width="360" height="110"/><text class="tx-l white" x="620" y="332" style="font-size:32px;fill:#fff">5a. Retrieve</text><text class="tx-s white" x="620" y="370" style="font-size:22px;fill:#fff">the best 3 nodes</text>
+      <line class="line" x1="800" y1="337" x2="880" y2="337" marker-end="url(#arrow)"/>
+      <rect class="box-acc" x="880" y="282" width="360" height="110"/><text class="tx-l white" x="1060" y="332" style="font-size:32px;fill:#fff">5b. Generate</text><text class="tx-s white" x="1060" y="370" style="font-size:22px;fill:#fff">the LLM reads only those</text>
+      <line class="line" x1="1240" y1="337" x2="1320" y2="337" marker-end="url(#arrow)"/>
+      <rect class="box" x="1320" y="282" width="360" height="110"/><text class="tx-l" x="1500" y="332" style="font-size:32px">Answer</text><text class="tx-s" x="1500" y="370" style="font-size:22px">+ book and page</text>
+    </svg>
   </div>
   <div class="accent-bar"></div>
-  <aside class="notes"><div class="qa-head"><b>Questions that may come up</b><span class="time">0:10 to 0:25, then you code</span></div><dl>
-    <dt>What is a namespace?</dt><dd>A tuple that works like a folder path. ('ram', 'memories') is the memories folder of Ram.</dd><dt>What is the key?</dt><dd>The name of one piece in the folder. Saving with the same key replaces it.</dd><dt>Can search find by meaning?</dt><dd>With an embedding index, yes. Without one, search lists the folder (and can filter). We use the list.</dd><dt>What is the value?</dt><dd>A Python dictionary. Here one field, fact.</dd>
-  </dl></aside>
 </section>
 
 <!-- ============ 04 ============ -->
 <section class="slide grid-bg">
-  <div class="meta-left"><span class="dot"></span>Memory tools</div><div class="slide-num"></div>
+  <div class="meta-left"><span class="dot"></span>Load</div><div class="slide-num"></div>
   <div class="pad">
-    <div class="eyebrow">Part 2 · ToolRuntime</div>
-    <h2>The model chooses the fact. <em>Your code</em> chooses the student.</h2>
-    <div class="code" style="font-size:21px;padding:22px 28px">@dataclass
-<span class="k">class</span> Context:
-    user_id: str
-
-@tool
-<span class="k">def</span> save_memory(fact: str, runtime: ToolRuntime[Context]) -&gt; str:
-    """Save one short fact about the student."""
-    runtime.store.put((runtime.context.user_id, "memories"), fact, {"fact": fact})
-    <span class="k">return</span> "Saved: " + fact
-
-memory_agent.invoke({"messages": "..."}, config, context=Context(user_id="ram"))</div>
-    <p class="caption">The model sees only <code>fact</code>. <code>runtime</code> is filled in by LangChain, with the <b>user id your code gave</b>, so the model cannot open another student's folder.</p>
+    <div class="eyebrow">Part 1 · load</div>
+    <h2>One <em>Document</em> per page, with labels</h2>
+    <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:34px;margin-top:6px">
+      <div><div class="code" style="font-size:21px;padding:22px 28px">reader = PyMuPDFReader()
+<span class="k">for</span> path <span class="k">in</span> pdf_paths:
+    <span class="k">for</span> page <span class="k">in</span> reader.load_data(file_path=path):      <span class="c"># one Document per page</span>
+        page.metadata = {"book": book,
+                         "page": int(page.metadata["source"])}
+        documents.append(page)</div></div>
+      <div class="cards" style="grid-template-columns:1fr;gap:18px">
+        <div class="card "><div class="k">Reader</div><h3>PyMuPDFReader</h3><p>Reads a PDF and gives one Document per page.</p></div>
+        <div class="card hot"><div class="k">Labels</div><h3>book + page</h3><p>They travel with the text all the way to the answer.</p></div>
+      </div>
+    </div>
+    <p class="caption">Our run: <b>1,360 pages</b>, <b>661,141 tokens</b> = 5.0 context windows.</p>
   </div>
   <div class="accent-bar"></div>
-  <aside class="notes"><div class="qa-head"><b>Questions that may come up</b><span class="time">0:25 to 0:45, then you code</span></div><dl>
-    <dt>What is ToolRuntime?</dt><dd>An extra argument that LangChain fills in: the store, the context, the state. The model never sees it.</dd><dt>What is a dataclass?</dt><dd>A small class that only holds named values. Context holds the user id.</dd><dt>Why not let the model pass the user id?</dt><dd>A user could say 'I am Sita' and read her memories. The id must come from your login, not from the chat.</dd><dt>What does the agent need?</dt><dd>store=store, context_schema=Context, and context=... on every call.</dd>
-  </dl></aside>
 </section>
 
 <!-- ============ 05 ============ -->
 <section class="slide grid-bg">
-  <div class="meta-left"><span class="dot"></span>A dynamic prompt</div><div class="slide-num"></div>
+  <div class="meta-left"><span class="dot"></span>Split</div><div class="slide-num"></div>
   <div class="pad">
-    <div class="eyebrow">Part 4 · built before every call</div>
-    <h2>The memories go <em>into</em> the prompt</h2>
-    <div class="code" style="font-size:22px;padding:28px 38px">@dynamic_prompt
-<span class="k">def</span> personal_prompt(request):
-    items = request.runtime.store.search((request.runtime.context.user_id, "memories"))
-    facts = ""
-    <span class="k">for</span> item <span class="k">in</span> items:
-        facts = facts + "- " + item.value["fact"] + "\n"
-    <span class="k">return</span> "You are a study assistant. What you know about this student:\n" + facts</div>
-    <p class="caption">In our test the agent answered "Your exam is on 1 December" in a new thread, <b>without calling any tool</b>.</p>
+    <div class="eyebrow">Part 2 · split</div>
+    <h2>Pages into small <em>nodes</em></h2>
+    <div class="code" style="font-size:24px;padding:24px 32px">splitter = SentenceSplitter(chunk_size=300,     <span class="c"># tokens per node</span>
+                            chunk_overlap=40)   <span class="c"># tokens repeated</span>
+nodes = splitter.get_nodes_from_documents(documents)</div>
+    <div class="cards cols-3" style="margin-top:26px">
+      <div class="card "><div class="k">Small</div><h3>300 tokens</h3><p>About one thing, so the search can find exactly the right text.</p></div>
+      <div class="card hot"><div class="k">Overlap</div><h3>40 tokens</h3><p>A sentence cut in two is not lost: the next node repeats the end.</p></div>
+      <div class="card "><div class="k">Labels</div><h3>copied</h3><p>Every node keeps its page's book and page.</p></div>
+    </div>
+    <p class="caption">Our run: <b>3,213 nodes</b> from 1,360 pages, about 2.4 per page.</p>
   </div>
   <div class="accent-bar"></div>
-  <aside class="notes"><div class="qa-head"><b>Questions that may come up</b><span class="time">0:55 to 1:10, then you code</span></div><dl>
-    <dt>Why not always use the recall tool?</dt><dd>The model may forget to call it. A dynamic prompt gives it the facts every time.</dd><dt>And with 3,000 memories?</dt><dd>Then the prompt would be far too long. Use a tool that finds only the memories that matter.</dd><dt>What is request?</dt><dd>The model call that is about to happen: its messages, and the runtime with the store and the context.</dd><dt>Is this middleware?</dt><dd>Yes. @dynamic_prompt is a middleware, added with middleware=[...].</dd>
-  </dl></aside>
 </section>
 
 <!-- ============ 06 ============ -->
 <section class="slide grid-bg">
-  <div class="meta-left"><span class="dot"></span>Wrap-up</div><div class="slide-num"></div>
+  <div class="meta-left"><span class="dot"></span>Embed</div><div class="slide-num"></div>
   <div class="pad">
-    <div class="eyebrow">Today you built</div>
-    <h2>An agent that <em>remembers</em> you</h2>
-    <div class="cards cols-3">
-      <div class="card "><div class="k">1 · Store</div><h3>Namespaces</h3><p><code>put</code>, <code>get</code>, <code>search</code>. A folder per student.</p></div>
-      <div class="card hot"><div class="k">2 · Tools</div><h3>ToolRuntime</h3><p>The model chooses the fact; your code chooses the student.</p></div>
-      <div class="card "><div class="k">3 · Prompt</div><h3>@dynamic_prompt</h3><p>The memories go into the system prompt before every call.</p></div>
-    </div>
-    <div class="ex-strip" style="margin-top:28px"><span class="lbl">Day 3</span> <b>agentic RAG</b>: the agent searches the course notes by meaning, with Google embeddings</div>
+    <div class="eyebrow">Part 3 · embed</div>
+    <h2>Meaning as <em>numbers</em></h2>
+    <div class="ex-strip" style="margin-top:18px"><span class="lbl">Question</span> "How do I repeat code many times?" → 384 numbers</div>
+    <svg class="diagram" viewBox="0 0 1760 250" style="margin-top:26px">
+      <rect class="box-acc" x="0" y="10" width="612" height="54"/><text class="tx-l" x="632" y="48" style="font-size:26px;text-anchor:start">0.68  ·  A for loop runs the same block once for each item in a list.</text>
+      <rect class="box" x="0" y="94" width="501" height="54"/><text class="tx-l" x="521" y="132" style="font-size:26px;text-anchor:start">0.557  ·  A dictionary stores pairs of keys and values.</text>
+      <rect class="box" x="0" y="178" width="405" height="54"/><text class="tx-l" x="425" y="216" style="font-size:26px;text-anchor:start">0.451  ·  Python was named after the comedy group Monty Python.</text>
+    </svg>
+    <div class="takeaway"><span class="lbl">Search by meaning</span><span>The for-loop sentence wins with <b>no words in common</b> with the question. Similar meaning = similar numbers.</span></div>
   </div>
   <div class="accent-bar"></div>
-  <aside class="notes"><div class="qa-head"><b>Questions that may come up</b><span class="time">1:25 to 1:30</span></div><dl>
-    <dt>What is the one sentence to remember?</dt><dd>Keep a few chosen facts per user in a store, and let your code, never the model, decide whose they are.</dd><dt>Which key do I need for Day 3?</dt><dd>Groq and a free Google AI Studio key, saved as GOOGLE_API_KEY.</dd><dt>How do I get the Google key?</dt><dd>aistudio.google.com, Get API key. It is free.</dd><dt>What if I did not finish?</dt><dd>Finish the TODO cells as practice. Day 3 does not need Day 2's code.</dd>
-  </dl></aside>
+</section>
+
+<!-- ============ 07 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Store</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 4 · store</div>
+    <h2>A <em>vector database</em> in a folder</h2>
+    <div class="code" style="font-size:20px;padding:20px 28px">client = QdrantClient(path="qdrant_books")             <span class="c"># a folder on disk</span>
+vector_store = QdrantVectorStore(collection_name="books", client=client,
+                                 enable_hybrid=True, fastembed_sparse_model="Qdrant/bm25")
+storage_context = StorageContext.from_defaults(vector_store=vector_store)
+index = VectorStoreIndex(nodes, storage_context=storage_context)    <span class="c"># the slow step</span></div>
+    <table class="tbl" style="margin-top:20px">
+      <tr><th>Qdrant client</th><th>Where the data lives</th><th class="acc">Still there after</th></tr>
+      <tr><td><code>location=":memory:"</code></td><td>in RAM</td><td>nothing</td></tr>
+      <tr><td><code>path="qdrant_books"</code> <b>today</b></td><td>a folder on disk</td><td>a restart of the notebook: open it again in under a second</td></tr>
+      <tr><td><code>url=..., api_key=...</code></td><td>a Qdrant server or Cloud</td><td>everything; many users at once</td></tr>
+    </table>
+    <p class="caption">Every node gets two vectors: <b>meaning</b> (dense, Parts 5 to 7) and <b>words</b> (BM25, Part 8). The slow step: <b>start it, then keep talking.</b></p>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 08 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Retrieve</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 5 · retrieve</div>
+    <h2>Find the <em>right page</em></h2>
+    <div class="code" style="font-size:23px;padding:22px 30px">retriever = index.as_retriever(similarity_top_k=3)
+results = retriever.retrieve("Is a variable name starting with a digit allowed in Python?")</div>
+    <table class="tbl" style="margin-top:24px">
+      <tr><th>Score</th><th>Book, page</th><th class="acc">The node starts with</th></tr>
+      <tr><td>0.808</td><td>Python, p. 25</td><td>total = input() 3. Which is the assignment operator? ...</td></tr><tr><td>0.775</td><td>Python, p. 26</td><td>... Why is the name, 2nd_input, not a valid variable name? ...</td></tr><tr><td>0.757</td><td>Python, p. 213</td><td>string_variable = "example" string_variable[-1] = "" ...</td></tr>
+    </table>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 09 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Generate</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 6 · generate</div>
+    <h2>A <em>query engine</em>: search, then answer</h2>
+    <div class="code" style="font-size:19px;padding:20px 26px">answer_prompt = PromptTemplate(
+    "Answer the question using ONLY the sources below ... "
+    "End with the book and page you used ... "
+    "If the sources do not contain the answer, say exactly: I do not know.\n"
+    "Sources:\n{context_str}\nQuestion: {query_str}\nAnswer: ")
+query_engine = index.as_query_engine(similarity_top_k=3, text_qa_template=answer_prompt)
+response = query_engine.query("Is a variable name starting with a digit allowed in Python?")</div>
+    <div class="cards cols-3" style="margin-top:22px">
+      <div class="card "><div class="k">Answer</div><h3>Python book, p. 26</h3><p>No, a variable name cannot start with a digit in Python. (Introduction to Python Programming, p. 26)</p></div>
+      <div class="card hot"><div class="k">Off-topic</div><h3>FIFA World Cup?</h3><p>I do not know.</p></div>
+      <div class="card "><div class="k">Tokens</div><h3>500 tokens</h3><p>of the books went into the window: 0.08% of them.</p></div>
+    </div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 10 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Classwork 1</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Classwork 1 · build it yourself · about 10 minutes</div>
+    <h2>RAG over the <em>class notes</em></h2>
+    <div style="margin-top:14px"><div class="num-row" style="padding:14px 0"><div class="n" style="font-size:36px;width:56px">1</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:30px"><b>Load:</b> one <code>Document</code> per note, with the label <code>{"note": number}</code>.</div></div><div class="num-row" style="padding:14px 0"><div class="n" style="font-size:36px;width:56px">2</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:30px"><b>Store:</b> <code>VectorStoreIndex.from_documents(...)</code>: short notes need no splitting.</div></div><div class="num-row" style="padding:14px 0"><div class="n" style="font-size:36px;width:56px">3</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:30px"><b>Generate:</b> <code>notes_engine</code> with the <b>2</b> best notes and <code>answer_prompt</code>.</div></div><div class="num-row" style="padding:14px 0"><div class="n" style="font-size:36px;width:56px">4</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:30px">Ask the three <code>QUESTIONS</code>; print each answer and the notes it used.</div></div></div>
+    <div class="takeaway"><span class="lbl">Done when</span><span>The project date and the exam rule come from the right notes, and the WiFi question gets 'I do not know'. Finished early? <code>insert</code> a WiFi note and ask again.</span></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 11 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Measure</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 7 · measure</div>
+    <h2>One good answer proves <em>nothing</em></h2>
+    <div style="display:grid;grid-template-columns:1.25fr 1fr;gap:40px;margin-top:6px">
+      <table class="tbl" style="margin-top:0">
+        <tr><th>Question</th><th>First correct node</th><th>Hit</th><th class="acc">1 / rank</th></tr>
+        <tr><td>A</td><td>rank 1</td><td>1</td><td>1</td></tr>
+        <tr><td>B</td><td>rank 3</td><td>1</td><td>0.33</td></tr>
+        <tr><td>C</td><td>not in the top 5</td><td>0</td><td>0</td></tr>
+        <tr><td>D</td><td>rank 2</td><td>1</td><td>0.5</td></tr>
+        <tr><td><b>Average</b></td><td></td><td><b>0.75</b></td><td><b>0.46</b></td></tr>
+      </table>
+      <div class="cards" style="grid-template-columns:1fr;gap:18px">
+        <div class="card "><div class="k">Test set</div><h3>215 questions</h3><p>Each with the pages that answer it, from the benchmark.</p></div>
+        <div class="card hot"><div class="k">Our search</div><h3>hit rate 0.916</h3><p>MRR 0.765: meaning only, top 5. No tokens used.</p></div>
+      </div>
+    </div>
+    <p class="caption">Hit rate = the average of the Hit column. MRR (mean reciprocal rank) = the average of the last column.</p>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 12 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Hybrid</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 8 · words + meaning</div>
+    <h2>Better search: <em>hybrid</em></h2>
+    <div class="cards cols-3">
+      <div class="card "><div class="k">Meaning</div><h3>dense vectors</h3><p>Finds your own words for the idea: 'repeat code' → for loop.</p></div>
+      <div class="card "><div class="k">Words</div><h3>BM25</h3><p>Finds exact names: <code>range()</code>, <code>KeyError</code>, a number.</p></div>
+      <div class="card hot"><div class="k">Hybrid</div><h3>both, combined</h3><p>Runs both searches and merges their scores.</p></div>
+    </div>
+    <table class="tbl" style="margin-top:28px">
+      <tr><th>Search (top 5)</th><th>Hit rate</th><th class="acc">MRR</th></tr>
+      <tr><td>meaning only</td><td>0.916</td><td>0.765</td></tr>
+      <tr><td>words + meaning</td><td><b>0.926</b></td><td><b>0.812</b></td></tr>
+    </table>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 13 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Why it misses</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 8 · look at a miss</div>
+    <h2>Why can a search <em>miss</em>?</h2>
+    <div class="ex-strip" style="margin-top:16px"><span class="lbl">Miss</span> Summarize the primary advantage of parallel computing over traditional serial computing as described in the text.</div>
+    <p class="caption" style="margin-top:12px">Correct: <b>Computer Science, pp. 185-186</b> · Found: pp. 58, 188, 188, 245, 250</p>
+    <div class="cards cols-4" style="margin-top:22px">
+      <div class="card "><div class="k">Pictures</div><h3>no text</h3><p>The answer is in a chart, a figure or a table image.</p></div>
+      <div class="card "><div class="k">Many pages</div><h3>spread out</h3><p>The question needs several pages at once.</p></div>
+      <div class="card hot"><div class="k">Other words</div><h3>no match</h3><p>The question and the book say it differently.</p></div>
+      <div class="card "><div class="k">Near miss</div><h3>look-alike</h3><p>Another page says almost the same thing.</p></div>
+    </div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 14 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Classwork 2</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Classwork 2 · build it yourself · about 10 minutes</div>
+    <h2>How many nodes should the model <em>read</em>?</h2>
+    <div style="margin-top:14px"><div class="num-row" style="padding:14px 0"><div class="n" style="font-size:36px;width:56px">1</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:30px">For each <code>k</code> in <code>[1, 3, 5, 10]</code>: a hybrid retriever with <code>k</code> nodes; <code>measure</code> it.</div></div><div class="num-row" style="padding:14px 0"><div class="n" style="font-size:36px;width:56px">2</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:30px">Print <code>k</code>, the hit rate, and the tokens: about <code>k * 300</code>.</div></div><div class="num-row" style="padding:14px 0"><div class="n" style="font-size:36px;width:56px">3</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:30px">Choose <code>best_k</code>.</div></div><div class="num-row" style="padding:14px 0"><div class="n" style="font-size:36px;width:56px">4</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:30px">Write <code>why</code> in one sentence: why that <code>k</code>, and not more?</div></div></div>
+    <div class="takeaway"><span class="lbl">Done when</span><span>A table of 4 rows, and a reason that weighs the hit rate against the tokens. Finished early? Search one book only with a metadata filter.</span></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 15 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Wrap-up</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">How it fits together</div>
+    <h2>RAG = <em>select</em> for documents</h2>
+    <div class="cards cols-4">
+      <div class="card "><div class="k">Index once</div><h3>load · split · embed · store</h3><p>A reader, SentenceSplitter, an embedding model, Qdrant.</p></div>
+      <div class="card hot"><div class="k">Every question</div><h3>retrieve · generate</h3><p>The best few nodes, then the LLM answers from them.</p></div>
+      <div class="card "><div class="k">Measure</div><h3>hit rate · MRR</h3><p>215 questions with known pages, for no tokens.</p></div>
+      <div class="card "><div class="k">Choose</div><h3>how many nodes</h3><p>More nodes, more hits, but more tokens and noise.</p></div>
+    </div>
+    <div class="ex-strip" style="margin-top:26px"><span class="lbl">Next class</span> <b>Agentic RAG</b>: an agent checks what the search found, rewrites the question or searches the web, and says "I do not know" instead of guessing</div>
+  </div>
+  <div class="accent-bar"></div>
 </section>
 
 </div><!-- /deck-stage -->
@@ -185,7 +347,7 @@ memory_agent.invoke({"messages": "..."}, config, context=Context(user_id="ram"))
 
 <div class="deck-controls">
   <button id="btn-prev" aria-label="Previous">&larr;</button>
-  <span id="counter">01 / 06</span>
+  <span id="counter">01 / 15</span>
   <button id="btn-next" aria-label="Next">&rarr;</button>
   <button id="btn-theme">Theme (T)</button>
   <button id="btn-notes">Questions (Q)</button>

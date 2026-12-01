@@ -10,7 +10,8 @@
 <link rel="stylesheet" href="../assets/css/deck.css">
 <link rel="stylesheet" href="../assets/css/sketch.css">
 <link rel="stylesheet" href="../assets/css/themes.css">
-<style>h2 + .code, h2 + div > .code { margin-top: 30px; }  /* air between a heading and a code block */</style>
+<style>h2 + .code, h2 + div > .code { margin-top: 30px; }  /* air between a heading and a code block */
+#notes-panel, #btn-notes { display: none !important; }  /* the Q&A notes live in the presenter deck only */</style>
 </head>
 <body>
 
@@ -66,144 +67,246 @@
   </div>
   <div class="pad">
     <div class="eyebrow">Advanced Generative AI</div>
-    <h1>Look it up,<br>do not <em>guess</em></h1>
-    <p class="lede">Agentic RAG: split the course notes, embed them with Google, store them, and give the agent a search tool.</p>
+    <h1>Search, <em>check</em>,<br>then answer</h1>
+    <p class="lede">Week 3: agentic RAG. The search gets a decision-maker: an agent with a search tool, and a LangGraph graph that checks the pages before it answers.</p>
   </div>
-  <div class="side-block"><div class="label">Today</div><p>Split. Embed.<br>Search. Answer.</p></div>
+  <div class="side-block"><div class="label">Today</div><p>Plain RAG's 3 problems.<br>An agent decides.<br>A graph checks.</p></div>
   <div class="accent-bar"></div>
-  <aside class="notes"><div class="qa-head"><b>Questions that may come up</b><span class="time">0:00 to 0:02</span></div><dl>
-    <dt>What does RAG stand for?</dt><dd>Retrieval-augmented generation: find the right pieces first, then generate the answer from them.</dd><dt>Which keys today?</dt><dd>Groq for the model, and a free Google key for embeddings. Groq has no embedding model.</dd><dt>Is this from the docs?</dt><dd>Yes: the LangGraph 'Agentic RAG' guide and the Google embeddings page.</dd><dt>What documents do we search?</dt><dd>The notes of this course, Weeks 1 and 2.</dd>
-  </dl></aside>
 </section>
 
 <!-- ============ 02 ============ -->
 <section class="slide grid-bg">
-  <div class="meta-left"><span class="dot"></span>Why RAG</div><div class="slide-num"></div>
+  <div class="meta-left"><span class="dot"></span>Where plain RAG fails</div><div class="slide-num"></div>
   <div class="pad">
-    <div class="eyebrow">Part 0 · the model has never seen our notes</div>
-    <h2>A guess, said with <em>confidence</em></h2>
-    <div class="cards cols-2">
-      <div class="card "><div class="k">Without RAG</div><h3>The model guesses</h3><p>Asked about our evaluator loop and Prompt Guard, it invents numbers that sound right.</p></div>
-      <div class="card hot"><div class="k">With RAG</div><h3>The model reads first</h3><p>The 3 closest chunks of the notes go into the context. The answer: <b>3 attempts</b>, a score <b>above 0.5</b>.</p></div>
+    <div class="eyebrow">Part 1 · Day 2's query engine, three questions</div>
+    <h2>Plain RAG never <em>decides</em></h2>
+    <div class="cards cols-3">
+      <div class="card "><div class="k">1</div><h3>Hi!</h3><p>It searched the books anyway: a search, 3 nodes and tokens for a greeting.</p></div>
+      <div class="card hot"><div class="k">2</div><h3>World Cup 2022?</h3><p>'I do not know.' The answer is one web search away.</p></div>
+      <div class="card "><div class="k">3</div><h3>Never checks</h3><p>It sends whatever the search found and hopes those pages answer the question.</p></div>
     </div>
-    <div class="takeaway"><span class="lbl">Agentic</span><span>The search is a <b>tool</b>. The agent decides <b>when</b> to look something up: a greeting needs no search.</span></div>
+    <div class="takeaway"><span class="lbl">Agentic RAG</span><span>Give the search a <b>decision-maker</b>: search or not, is it good enough, try again, look on the web.</span></div>
   </div>
   <div class="accent-bar"></div>
-  <aside class="notes"><div class="qa-head"><b>Questions that may come up</b><span class="time">0:02 to 0:10</span></div><dl>
-    <dt>Why not train the model on our notes?</dt><dd>Training is slow and expensive, and must be done again for every change. RAG uses the notes as they are today.</dd><dt>Why not paste all the notes in the prompt?</dt><dd>For a small file it works, but it costs about 3,000 tokens per question; for many documents it would not fit.</dd><dt>Can RAG still be wrong?</dt><dd>Yes: the search can miss, or the model can add facts. That is why we grade the answer in Part 4.</dd><dt>What is a chunk?</dt><dd>A small piece of a document, here about 500 characters.</dd>
-  </dl></aside>
 </section>
 
 <!-- ============ 03 ============ -->
 <section class="slide grid-bg">
-  <div class="meta-left"><span class="dot"></span>The pipeline</div><div class="slide-num"></div>
+  <div class="meta-left"><span class="dot"></span>Agentic RAG</div><div class="slide-num"></div>
   <div class="pad">
-    <div class="eyebrow">Once, before any question</div>
-    <h2>Split, embed, <em>store</em></h2>
-    <svg class="diagram" viewBox="0 0 1760 300" style="margin-top:10px">
-      <rect class="box" x="0" y="90" width="300" height="120"/>
-      <text class="tx-l" x="150" y="160" style="font-size:30px">course notes</text>
-      <line class="line" x1="300" y1="150" x2="380" y2="150" marker-end="url(#arrow)"/>
-      <rect class="box" x="380" y="90" width="340" height="120"/>
-      <text class="tx-lbl" x="550" y="132" style="font-size:18px">TEXT SPLITTER</text>
-      <text class="tx-l" x="550" y="178" style="font-size:28px">35 chunks</text>
-      <line class="line" x1="720" y1="150" x2="800" y2="150" marker-end="url(#arrow)"/>
-      <rect class="box-acc" x="800" y="90" width="400" height="120"/>
-      <text class="tx-lbl white" x="1000" y="132" style="font-size:18px;fill:#fff">GOOGLE EMBEDDINGS</text>
-      <text class="tx-l white" x="1000" y="178" style="font-size:28px">numbers per chunk</text>
-      <line class="line" x1="1200" y1="150" x2="1280" y2="150" marker-end="url(#arrow)"/>
-      <rect class="box-soft" x="1280" y="90" width="460" height="120"/>
-      <text class="tx-lbl" x="1510" y="132" style="font-size:18px">VECTOR STORE</text>
-      <text class="tx-l" x="1510" y="178" style="font-size:28px">similarity_search</text>
-    </svg>
-    <p class="caption">An <b>embedding</b> is a list of 3,072 numbers. Texts with a <b>similar meaning</b> get similar numbers, even with different words.</p>
+    <div class="eyebrow">What changes today</div>
+    <h2>Four <em>decisions</em></h2>
+    <table class="tbl">
+      <tr><th>Decision</th><th>Plain RAG (Day 2)</th><th class="acc">Agentic RAG (today)</th></tr>
+      <tr><td>Search at all?</td><td>always, even for "Hi"</td><td>only when it needs facts</td></tr>
+      <tr><td>Did it find the answer?</td><td>never checks</td><td>a <b>grader</b> checks the pages</td></tr>
+      <tr><td>If not?</td><td>answers anyway</td><td><b>rewrites</b> the question, searches again</td></tr>
+      <tr><td>Not in the books?</td><td>"I do not know"</td><td>searches the <b>web</b>, and says so</td></tr>
+    </table>
+    <div class="ex-strip" style="margin-top:24px"><span class="lbl">Two ways</span> an <b>agent</b> with a search tool (the model decides) · a <b>graph</b> you design (you decide): Week 2's agent or workflow</div>
   </div>
   <div class="accent-bar"></div>
-  <aside class="notes"><div class="qa-head"><b>Questions that may come up</b><span class="time">0:10 to 0:20</span></div><dl>
-    <dt>Why 500 characters?</dt><dd>Small enough that a chunk is about one idea, big enough to hold a full answer. The assignment compares it with 1,000.</dd><dt>What is chunk_overlap?</dt><dd>Some text repeated between neighbours, so a sentence cut in half is still whole in one chunk.</dd><dt>How does search find 'similar'?</dt><dd>It compares the numbers of the question with the numbers of every chunk, and returns the closest ones.</dd><dt>Is there a limit on Google's free plan?</dt><dd>100 embedding requests a minute; each chunk is one. If you see RESOURCE_EXHAUSTED, wait a minute.</dd>
-  </dl></aside>
 </section>
 
 <!-- ============ 04 ============ -->
 <section class="slide grid-bg">
-  <div class="meta-left"><span class="dot"></span>In code</div><div class="slide-num"></div>
+  <div class="meta-left"><span class="dot"></span>The search as a tool</div><div class="slide-num"></div>
   <div class="pad">
-    <div class="eyebrow">Parts 1 and 2</div>
-    <h2>Five lines from <em>file</em> to search</h2>
-    <div class="code" style="font-size:22px;padding:28px 38px">chunks = RecursiveCharacterTextSplitter(chunk_size=500, chunk_overlap=100).split_documents(docs)
+    <div class="eyebrow">Part 2 · TODO 1</div>
+    <h2>Day 2's search, as a <em>tool</em></h2>
+    <div style="display:grid;grid-template-columns:1.7fr 1fr;gap:30px;margin-top:6px">
+      <div><div class="code" style="font-size:17px;padding:18px 22px">books = index.as_retriever(vector_store_query_mode="hybrid", similarity_top_k=3, sparse_top_k=3)
 
-embeddings = GoogleGenerativeAIEmbeddings(model="gemini-embedding-001")
-vector_store = InMemoryVectorStore(embeddings)
-vector_store.add_documents(chunks)
+<span class="k">def</span> find_pages(query):
+    texts = []
+    <span class="k">for</span> result <span class="k">in</span> books.retrieve(query):
+        label = "[" + result.node.metadata["book"] + " p." + str(result.node.metadata["page"]) + "]"
+        texts.append(label + "\n" + result.node.get_content())
+    <span class="k">return</span> "\n\n".join(texts)
 
-vector_store.similarity_search("How much can I use the free Groq plan each minute?", k=2)</div>
-    <p class="caption">The question says "how much can I use"; the notes say "8,000 tokens a minute". Search by <b>meaning</b> still finds it.</p>
+@tool
+<span class="k">def</span> search_books(query: str) -&gt; str:
+    """Search the two textbooks ... Returns the 3 best passages, each with its book and page."""
+    <span class="k">return</span> find_pages(query)</div></div>
+      <div class="cards" style="grid-template-columns:1fr;gap:16px">
+        <div class="card "><div class="k">find_pages</div><h3>the search</h3><p>Day 2's hybrid search, 3 nodes, each labelled <code>[book p.N]</code>.</p></div>
+        <div class="card hot"><div class="k">@tool</div><h3>name + docstring</h3><p>This is what the model reads to decide <b>when</b> to search and <b>what</b> for.</p></div>
+      </div>
+    </div>
   </div>
   <div class="accent-bar"></div>
-  <aside class="notes"><div class="qa-head"><b>Questions that may come up</b><span class="time">0:20 to 0:45, then you code</span></div><dl>
-    <dt>What is a Document?</dt><dd>A LangChain object: page_content (the text) and metadata (where it came from).</dd><dt>Does add_documents call Google?</dt><dd>Yes, once for each chunk. It takes a few seconds.</dd><dt>What does k=2 mean?</dt><dd>Return the 2 closest chunks.</dd><dt>Is InMemoryVectorStore for production?</dt><dd>No, it is lost when the notebook stops. Real apps use a vector database; the methods are the same.</dd>
-  </dl></aside>
 </section>
 
 <!-- ============ 05 ============ -->
 <section class="slide grid-bg">
-  <div class="meta-left"><span class="dot"></span>The retriever as a tool</div><div class="slide-num"></div>
+  <div class="meta-left"><span class="dot"></span>The agent decides</div><div class="slide-num"></div>
   <div class="pad">
-    <div class="eyebrow">Part 3 · agentic RAG</div>
-    <h2>The agent decides <em>when</em> to look</h2>
-    <div class="code" style="font-size:20px;padding:22px 26px">@tool
-<span class="k">def</span> search_course_notes(query: str) -&gt; str:
-    """Search the notes of the Advanced Generative AI course. Use it for any question about the course."""
-    texts = []
-    <span class="k">for</span> doc <span class="k">in</span> vector_store.similarity_search(query, k=3):
-        texts.append(doc.page_content)
-    <span class="k">return</span> "\n\n".join(texts)
-
-rag_agent = create_agent(llm, tools=[search_course_notes],
-    system_prompt="For any question about the course, call search_course_notes and answer ONLY from what it returns.")</div>
+    <div class="eyebrow">Part 2 · TODO 2</div>
+    <h2>The model decides <em>when</em> to search</h2>
+    <div class="code" style="font-size:22px;padding:22px 30px">book_agent = create_agent(llm, tools=[search_books], system_prompt=BOOK_PROMPT,
+                          middleware=[ToolCallLimitMiddleware(run_limit=3)])</div>
+    <table class="tbl" style="margin-top:22px">
+      <tr><th>Question</th><th class="acc">Tools the agent called</th></tr>
+      <tr><td>Python question</td><td>search_books</td></tr><tr><td>World Cup</td><td>search_books, then 'I do not know'</td></tr><tr><td>Hi!</td><td>none</td></tr>
+    </table>
+    <p class="caption">World Cup: <b>I do not know.</b> It searched the books, found nothing, and had no other tool.</p>
   </div>
   <div class="accent-bar"></div>
-  <aside class="notes"><div class="qa-head"><b>Questions that may come up</b><span class="time">0:45 to 1:05, then you code</span></div><dl>
-    <dt>Why answer ONLY from the notes?</dt><dd>So the model does not mix what it found with what it guesses.</dd><dt>What if the notes do not say?</dt><dd>The prompt tells it to say so. 'The notes do not say' is a good answer.</dd><dt>Why k=3?</dt><dd>A few chunks give enough to answer without filling the context.</dd><dt>Can the agent search twice?</dt><dd>Yes. If the first search misses, it can try other words: that is the agentic part.</dd>
-  </dl></aside>
 </section>
 
 <!-- ============ 06 ============ -->
 <section class="slide grid-bg">
-  <div class="meta-left"><span class="dot"></span>Is it grounded?</div><div class="slide-num"></div>
+  <div class="meta-left"><span class="dot"></span>Classwork 1</div><div class="slide-num"></div>
   <div class="pad">
-    <div class="eyebrow">Part 4 · the Week 2 evaluator, again</div>
-    <h2>Check the answer against the <em>chunks</em></h2>
-    <table class="tbl">
-      <tr><th>Answer</th><th>Searched the notes?</th><th class="acc">Grounded?</th></tr>
-      <tr><td>plain model</td><td>no</td><td>usually not: it guesses</td></tr>
-      <tr><td>RAG agent</td><td>yes</td><td>yes, when every fact is in the chunks</td></tr>
-    </table>
-    <div class="takeaway"><span class="lbl">RAG lowers guessing. It does not remove it.</span><span>A grounding evaluator (<code>grounded: bool</code>) checks every answer against what was retrieved.</span></div>
+    <div class="eyebrow">Classwork 1 · build it yourself · about 10 minutes</div>
+    <h2>A study agent with <em>two tools</em></h2>
+    <div style="margin-top:14px"><div class="num-row" style="padding:14px 0"><div class="n" style="font-size:36px;width:56px">1</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:30px">Write <code>STUDY_PROMPT</code>: greetings without a search; <b>search_books first</b>; <b>tavily_search only</b> when the books do not answer, and say it is from the web; cite every fact.</div></div><div class="num-row" style="padding:14px 0"><div class="n" style="font-size:36px;width:56px">2</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:30px">Make <code>study_agent</code> with <b>both</b> tools and <code>ToolCallLimitMiddleware(run_limit=3)</code>.</div></div><div class="num-row" style="padding:14px 0"><div class="n" style="font-size:36px;width:56px">3</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:30px">Ask the three <code>QUESTIONS</code>; print the tools it used and the answer.</div></div></div>
+    <div class="takeaway"><span class="lbl">Done when</span><span>No tool for 'Hi', search_books for Python, tavily_search for the World Cup, with [web: url]. Finished early? Ask a question that needs both tools.</span></div>
   </div>
   <div class="accent-bar"></div>
-  <aside class="notes"><div class="qa-head"><b>Questions that may come up</b><span class="time">1:05 to 1:20, then you code</span></div><dl>
-    <dt>Is this the same as Week 2 Day 3?</dt><dd>Yes: structured output with a clear rule, 'every fact is in the notes'.</dd><dt>What if the search found the wrong chunks?</dt><dd>Then even a grounded answer is wrong. Test the search itself, as in CHECK 2.</dd><dt>Should every answer be graded?</dt><dd>In an app where wrong answers are expensive, yes. It costs one extra call.</dd><dt>What goes in the assignment?</dt><dd>Chunk sizes, and a poisoned document hidden in the notes.</dd>
-  </dl></aside>
 </section>
 
 <!-- ============ 07 ============ -->
 <section class="slide grid-bg">
-  <div class="meta-left"><span class="dot"></span>Wrap-up</div><div class="slide-num"></div>
+  <div class="meta-left"><span class="dot"></span>Corrective RAG</div><div class="slide-num"></div>
   <div class="pad">
-    <div class="eyebrow">Today you built</div>
-    <h2>An agent that <em>reads</em> before it answers</h2>
-    <div class="cards cols-3">
-      <div class="card "><div class="k">1 · Prepare</div><h3>Split and embed</h3><p>A text splitter, Google embeddings, a vector store.</p></div>
-      <div class="card hot"><div class="k">2 · Retrieve</div><h3>A search tool</h3><p>The agent decides when to look things up.</p></div>
-      <div class="card "><div class="k">3 · Check</div><h3>Grounded?</h3><p>An evaluator compares the answer with the chunks.</p></div>
-    </div>
-    <div class="ex-strip" style="margin-top:28px"><span class="lbl">Day 4</span> <b>MCP</b> and the project: a study assistant with the notes, memory, and the official LangChain docs</div>
+    <div class="eyebrow">Part 3 · a graph you design</div>
+    <h2>Check the pages <em>before</em> answering</h2>
+    <svg class="diagram" viewBox="0 0 1760 400" style="margin-top:22px">
+      <rect class="box" x="0" y="50" width="230" height="100"/><text class="tx-l" x="115" y="110" style="font-size:30px">question</text>
+      <line class="line" x1="230" y1="100" x2="320" y2="100" marker-end="url(#arrow)"/>
+      <rect class="box" x="320" y="50" width="250" height="100"/><text class="tx-l" x="445" y="110" style="font-size:30px">retrieve</text>
+      <line class="line" x1="570" y1="100" x2="660" y2="100" marker-end="url(#arrow)"/>
+      <rect class="box-acc" x="660" y="50" width="250" height="100"/><text class="tx-l white" x="785" y="110" style="font-size:30px;fill:#fff">grade</text>
+      <line class="line" x1="910" y1="100" x2="1180" y2="100" marker-end="url(#arrow)"/><text class="tx-s" x="1045" y="85" style="font-size:22px">yes</text>
+      <rect class="box" x="1180" y="50" width="250" height="100"/><text class="tx-l" x="1305" y="110" style="font-size:30px">answer</text>
+      <line class="line" x1="1430" y1="100" x2="1530" y2="100" marker-end="url(#arrow)"/>
+      <rect class="box-soft" x="1530" y="50" width="200" height="100"/><text class="tx-l" x="1630" y="110" style="font-size:30px">END</text>
+      <path class="line" d="M745 150 L640 280" marker-end="url(#arrow)"/><text class="tx-s" x="560" y="215" style="font-size:21px">no, 1st time</text>
+      <rect class="box" x="480" y="280" width="250" height="100"/><text class="tx-l" x="605" y="340" style="font-size:30px">rewrite</text>
+      <path class="line" d="M520 280 L470 150" marker-end="url(#arrow)"/>
+      <path class="line" d="M840 150 L1010 280" marker-end="url(#arrow)"/><text class="tx-s" x="1050" y="215" style="font-size:21px">no, after a rewrite</text>
+      <rect class="box" x="900" y="280" width="300" height="100"/><text class="tx-l" x="1050" y="340" style="font-size:30px">web_search</text>
+      <path class="line" d="M1200 300 L1290 150" marker-end="url(#arrow)"/>
+    </svg>
+    <div class="ex-strip" style="margin-top:14px"><span class="lbl">CRAG</span> Corrective RAG (Yan et al., 2024): grade what the search found, then correct it: search again, or extend it with a web search</div>
   </div>
   <div class="accent-bar"></div>
-  <aside class="notes"><div class="qa-head"><b>Questions that may come up</b><span class="time">1:25 to 1:30</span></div><dl>
-    <dt>What is the one sentence to remember?</dt><dd>Find the few pieces that matter, put only them in the context, and check the answer against them.</dd><dt>Which keys for Day 4?</dt><dd>Groq and Google, the same as today.</dd><dt>Do I need to install anything new?</dt><dd>Yes: langchain[mcp]. The install cell does it.</dd><dt>What if I did not finish?</dt><dd>Finish the TODO cells as practice. Day 4 gives you the RAG pieces.</dd>
-  </dl></aside>
+</section>
+
+<!-- ============ 08 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>The grader</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 3 · TODO 3</div>
+    <h2>A <em>yes/no</em> verdict, not an essay</h2>
+    <div class="code" style="font-size:19px;padding:20px 26px"><span class="k">class</span> Grade(BaseModel):
+    """Do the sources contain the answer to the question?"""
+    relevant: bool = Field(description="True if the sources contain the answer to the question, else False")
+
+grader = small_llm.with_structured_output(Grade, method="json_schema", strict=True)
+grader = grader.with_retry(stop_after_attempt=3)       <span class="c"># a broken reply? try again</span>
+
+<span class="k">def</span> grade(state: RAGState):
+    verdict = grader.invoke("You are a grader. Decide whether the sources below contain "
+                            "the answer to the question. Do not answer the question. ..."
+                            f"Question: ... Sources: ...")
+    <span class="k">return</span> {"relevant": verdict.relevant}</div>
+    <div class="cards cols-2" style="margin-top:20px">
+      <div class="card "><div class="k">Python question</div><h3>relevant = True</h3><p>The pages say a name cannot start with a digit.</p></div>
+      <div class="card hot"><div class="k">World Cup question</div><h3>relevant = False</h3><p>Programming books know nothing about football.</p></div>
+    </div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 09 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Decide and build</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 3 · TODO 4 and TODO 5</div>
+    <h2>The decision, and the <em>graph</em></h2>
+    <div class="code" style="font-size:18px;padding:18px 26px"><span class="k">def</span> decide(state: RAGState):
+    <span class="k">if</span> state["relevant"]:
+        <span class="k">return</span> "answer"
+    <span class="k">if</span> state.get("rewrites", 0) &lt; 1:
+        <span class="k">return</span> "rewrite"
+    <span class="k">return</span> "web_search"
+
+builder = StateGraph(RAGState)
+builder.add_node("retrieve", retrieve)   <span class="c"># ... and grade, rewrite, web_search, answer</span>
+builder.add_edge(START, "retrieve")
+builder.add_edge("retrieve", "grade")
+builder.add_conditional_edges("grade", decide, ["answer", "rewrite", "web_search"])
+builder.add_edge("rewrite", "retrieve")
+builder.add_edge("web_search", "answer")
+builder.add_edge("answer", END)
+crag = builder.compile()</div>
+    <p class="caption">The same building blocks as Week 2: <b>nodes</b>, <b>edges</b>, and one <b>conditional edge</b> that asks <code>decide</code> where to go.</p>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 10 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Three paths</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 3 · CHECK 4</div>
+    <h2>Every question, a path you can <em>explain</em></h2>
+    <table class="tbl">
+      <tr><th>Question</th><th>Path</th><th class="acc">Tokens</th></tr>
+      <tr><td>Python question</td><td>retrieve → grade → answer</td><td>1,730</td></tr><tr><td>World Cup</td><td>retrieve → grade → rewrite → retrieve → grade → web_search → answer</td><td>2,805</td></tr><tr><td>own words</td><td>retrieve → grade → answer</td><td>2,392</td></tr>
+    </table>
+    <div class="ex-strip" style="margin-top:20px"><span class="lbl">Watch out</span> "Own words": the grader said <b>yes</b> to a page about the REPL (p. 51), but the real answer is <b>exceptions</b> (try / except). A grader can be wrong too.</div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 11 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Agent or graph?</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 4 · the same questions, side by side</div>
+    <h2>Flexible or <em>predictable</em>?</h2>
+    <table class="tbl">
+      <tr><th>Question</th><th>Agent: tools</th><th>Agent: tokens</th><th>Graph: path</th><th class="acc">Graph: tokens</th></tr>
+      <tr><td>Python question</td><td>search_books</td><td>1,691</td><td>3 steps</td><td>1,673</td></tr><tr><td>World Cup</td><td>tavily_search</td><td>1,656</td><td>7 steps, then the web</td><td>2,705</td></tr><tr><td>own words</td><td>search_books</td><td>1,987</td><td>3 steps</td><td>2,443</td></tr>
+    </table>
+    <div class="cards cols-2" style="margin-top:20px">
+      <div class="card "><div class="k">Agent</div><h3>the model decides</h3><p>Handles greetings and odd questions; may skip a check or search twice.</p></div>
+      <div class="card hot"><div class="k">Graph</div><h3>you decide</h3><p>Always grades the pages; the path and the cost are predictable.</p></div>
+    </div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 12 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Classwork 2</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Classwork 2 · build it yourself · about 10 minutes</div>
+    <h2>Check <em>after</em> answering</h2>
+    <div style="margin-top:14px"><div class="num-row" style="padding:14px 0"><div class="n" style="font-size:36px;width:56px">1</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:30px">Write <code>after_answer(state)</code>: if the answer says <code>I do not know</code> <b>and</b> the sources do not start with <code>[web</code>, return <code>"web_search"</code>; else <code>END</code>.</div></div><div class="num-row" style="padding:14px 0"><div class="n" style="font-size:36px;width:56px">2</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:30px">Build <code>check_graph</code>: <code>START → retrieve → answer</code>, the conditional edge after <code>answer</code>, and <code>web_search → answer</code>.</div></div><div class="num-row" style="padding:14px 0"><div class="n" style="font-size:36px;width:56px">3</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:30px">Run <code>run(check_graph, ...)</code> on the Python and the World Cup questions; compare with <code>crag</code>.</div></div></div>
+    <div class="takeaway"><span class="lbl">Done when</span><span>The Python question goes retrieve → answer; the World Cup goes on to web_search → answer. Finished early? Draw check_graph and compare the tokens.</span></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 13 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Wrap-up</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">How it fits together</div>
+    <h2>RAG with <em>decisions</em></h2>
+    <div class="cards cols-4">
+      <div class="card "><div class="k">Tool</div><h3>search_books</h3><p>Day 2's search, labelled with pages, as a tool.</p></div>
+      <div class="card "><div class="k">Agent</div><h3>the model decides</h3><p>When to search, and which tool: books or web.</p></div>
+      <div class="card hot"><div class="k">Graph</div><h3>you decide</h3><p>Retrieve, grade, then answer, rewrite or web.</p></div>
+      <div class="card "><div class="k">Measure</div><h3>paths and tokens</h3><p>Choose the design with numbers.</p></div>
+    </div>
+    <div class="ex-strip" style="margin-top:26px"><span class="lbl">Next class</span> <b>MCP and the study assistant</b>: ready-made tools through MCP, and everything from this week in one assistant</div>
+  </div>
+  <div class="accent-bar"></div>
 </section>
 
 </div><!-- /deck-stage -->
@@ -211,7 +314,7 @@ rag_agent = create_agent(llm, tools=[search_course_notes],
 
 <div class="deck-controls">
   <button id="btn-prev" aria-label="Previous">&larr;</button>
-  <span id="counter">01 / 07</span>
+  <span id="counter">01 / 13</span>
   <button id="btn-next" aria-label="Next">&rarr;</button>
   <button id="btn-theme">Theme (T)</button>
   <button id="btn-notes">Questions (Q)</button>

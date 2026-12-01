@@ -70,18 +70,17 @@
         <a class="btn colab" href="https://colab.research.google.com/github/AjaySharma78/Advgenai/blob/main/week-3/class-2.ipynb" data-colab="week-3/class-2.ipynb" target="_blank" rel="noopener">▶ Open in Colab</a>
       </div>
     </article>
-    <article class="day locked" aria-disabled="true">
-      <span class="soon">Coming soon</span>
+    <article class="day ready">
       <div class="num"><small>Day</small><b>3</b><span class="mode">code</span></div>
       <div>
         <h3>Agentic RAG</h3>
-        <p class="blurb">Plain RAG answers even when the search found nothing useful. An agent built with LangGraph checks what it found, rewrites the question or searches the web, and says "I do not know" instead of guessing.</p>
-        <ul class="leave"><li>Turn the search into a tool the agent decides to use</li><li>Grade what was found, and rewrite or search the web when it is weak</li><li>Answer only from what was found, with sources</li></ul>
-        <div class="meta"><span>90 min</span><span>deck + notebook</span></div>
+        <p class="blurb">Plain RAG always searches once and always answers. Today the search gets a decision-maker: an agent that decides when to search the books or the web, and a LangGraph graph that grades the pages before it answers, rewrites the question, or goes to the web.</p>
+        <ul class="leave"><li>Turn Day 2's search into a tool, and let an agent decide when to use it</li><li>Build corrective RAG with LangGraph: retrieve, grade, then answer, rewrite or search the web</li><li>Compare the agent and the graph by their paths and tokens</li></ul>
+        <div class="meta"><span>90 min</span><span>deck + notebook</span><span>T4 GPU</span></div>
       </div>
       <div class="actions">
-        <span class="btn deck off" aria-disabled="true">Open deck →</span>
-        <span class="btn colab off" aria-disabled="true">▶ Open in Colab</span>
+        <a class="btn deck" href="class-3.html">Open deck →</a>
+        <a class="btn colab" href="https://colab.research.google.com/github/AjaySharma78/Advgenai/blob/main/week-3/class-3.ipynb" data-colab="week-3/class-3.ipynb" target="_blank" rel="noopener">▶ Open in Colab</a>
       </div>
     </article>
     <article class="day locked" aria-disabled="true">
@@ -134,9 +133,9 @@
     <section class="rc">
       <h3><small>Day 3</small>Agentic RAG</h3>
       <dl>
-        <dt>What we build</dt><dd>An agent that searches, checks what it found, and tries again or says "I do not know".</dd>
-        <dt>Blocks used</dt><dd>LangGraph nodes and edges, a grader, a question rewriter, and web search with Tavily.</dd>
-        <dt>What you learn</dt><dd>Why plain RAG fails, and how an agent makes it safer.</dd>
+        <dt>What we build</dt><dd>A study agent that searches the books or the web, and a corrective RAG graph that checks the pages before it answers.</dd>
+        <dt>Blocks used</dt><dd><code>@tool</code>, <code>create_agent</code>, LangGraph <code>StateGraph</code> with a conditional edge, a grader with <code>with_structured_output</code>, and Tavily web search.</dd>
+        <dt>What you learn</dt><dd>Why plain RAG fails, agent or graph, and that a grader can be wrong too.</dd>
       </dl>
     </section>
     <section class="rc">
@@ -162,8 +161,8 @@
     <section class="box blue">
       <h3>Before you start</h3>
       <ol>
-        <li><b>Groq</b> (<b>console.groq.com</b> → API Keys) as <code>GROQ_API_KEY</code>, every day. <b>Tavily</b> (<b>tavily.com</b>) as <code>TAVILY_API_KEY</code>, on Day 1. Day 2 needs no new key. Any new key for Days 3 and 4 is listed here when that day opens.</li>
-        <li><b>Day 2 needs a GPU:</b> in Colab, <b>Runtime → Change runtime type → T4 GPU</b>, before you run anything. Turning the books into numbers takes about 45 seconds on the free T4, and more than 10 minutes without it.</li>
+        <li><b>Groq</b> (<b>console.groq.com</b> → API Keys) as <code>GROQ_API_KEY</code>, every day. <b>Tavily</b> (<b>tavily.com</b>) as <code>TAVILY_API_KEY</code>, on Days 1 and 3. Day 2 needs no new key. Any new key for Day 4 is listed here when that day opens.</li>
+        <li><b>Days 2 and 3 need a GPU:</b> in Colab, <b>Runtime → Change runtime type → T4 GPU</b>, before you run anything. Turning the books into numbers takes about 45 seconds on the free T4, and more than 10 minutes without it.</li>
         <li>In Colab, click the 🔑 <b>Secrets</b> icon, add each key with the name above, and switch <b>Notebook access</b> on.</li>
         <li>Speed limits: Groq allows about 8,000 tokens a minute and 200,000 a day per model. The notebooks wait and try again by themselves (<code>max_retries=10</code>), so a cell may pause for a few seconds. If a cell still ends with <code>RateLimitError</code>, wait a minute and run it again.</li>
         <li>Open the deck to follow along (arrow keys, <code>F</code> fullscreen, <code>Q</code> likely questions, <code>T</code> chalkboard), and run the notebook in Colab from top to bottom.</li>
@@ -175,7 +174,7 @@
     <a class="btn plain" href="../week-2/index.html">← week 2</a>
     <span class="btn plain off" aria-disabled="true">Next: week 4 · Multi-agent →</span>
   </nav>
-  <p class="foot">Days 1 and 2 are open · days 3 and 4 open as we reach them ✎</p>
+  <p class="foot">Days 1 to 3 are open · day 4 opens as we reach it ✎</p>
 </div>
 <script src="../assets/js/site.js"></script>
 </body>

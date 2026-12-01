@@ -57,18 +57,17 @@
         <a class="btn colab" href="https://colab.research.google.com/github/AjaySharma78/Advgenai/blob/main/week-3/class-1.ipynb" data-colab="week-3/class-1.ipynb" target="_blank" rel="noopener">▶ Open in Colab</a>
       </div>
     </article>
-    <article class="day locked" aria-disabled="true">
-      <span class="soon">Coming soon</span>
+    <article class="day ready">
       <div class="num"><small>Day</small><b>2</b><span class="mode">code</span></div>
       <div>
         <h3>RAG foundations</h3>
-        <p class="blurb">Let the agent answer from your own documents. Split them into chunks, turn the chunks into embeddings, store them, and find the right ones by meaning with LlamaIndex.</p>
-        <ul class="leave"><li>Load documents and split them into chunks</li><li>Embed the chunks and search them by meaning</li><li>Measure how often the search finds the right page</li></ul>
-        <div class="meta"><span>90 min</span><span>deck + notebook</span></div>
+        <p class="blurb">Answer questions from your own documents: 1,360 pages of two real textbooks. Split them into chunks, turn the chunks into embeddings, store them in Qdrant, find the right page by meaning, and measure the search on 215 questions with LlamaIndex.</p>
+        <ul class="leave"><li>Load PDFs and split them into chunks that keep their book and page</li><li>Embed the chunks, store them, and answer with the page, or "I do not know"</li><li>Measure the search with hit rate and MRR, and make it better with hybrid search</li></ul>
+        <div class="meta"><span>90 min</span><span>deck + notebook</span><span>T4 GPU</span></div>
       </div>
       <div class="actions">
-        <span class="btn deck off" aria-disabled="true">Open deck →</span>
-        <span class="btn colab off" aria-disabled="true">▶ Open in Colab</span>
+        <a class="btn deck" href="class-2.html">Open deck →</a>
+        <a class="btn colab" href="https://colab.research.google.com/github/AjaySharma78/Advgenai/blob/main/week-3/class-2.ipynb" data-colab="week-3/class-2.ipynb" target="_blank" rel="noopener">▶ Open in Colab</a>
       </div>
     </article>
     <article class="day locked" aria-disabled="true">
@@ -127,9 +126,9 @@
     <section class="rc">
       <h3><small>Day 2</small>RAG foundations</h3>
       <dl>
-        <dt>What we build</dt><dd>A search over real books that finds the right page by meaning.</dd>
-        <dt>Blocks used</dt><dd>LlamaIndex: a document reader, a text splitter, an embedding model, a vector index and a query engine.</dd>
-        <dt>What you learn</dt><dd>Chunks, embeddings, search by meaning, and how to measure a search.</dd>
+        <dt>What we build</dt><dd>A search over two real textbooks that finds the right page by meaning, a query engine that answers with the page, and a small RAG over the class notes.</dd>
+        <dt>Blocks used</dt><dd>LlamaIndex: <code>PyMuPDFReader</code>, <code>SentenceSplitter</code>, <code>HuggingFaceEmbedding</code>, Qdrant with <code>VectorStoreIndex</code>, a retriever, a query engine, <code>HitRate</code> and <code>MRR</code>.</dd>
+        <dt>What you learn</dt><dd>Chunks, embeddings, search by meaning, hybrid search, and how to measure a search instead of trusting it.</dd>
       </dl>
     </section>
     <section class="rc">
@@ -163,7 +162,8 @@
     <section class="box blue">
       <h3>Before you start</h3>
       <ol>
-        <li><b>Groq</b> (<b>console.groq.com</b> → API Keys) as <code>GROQ_API_KEY</code>, every day. <b>Tavily</b> (<b>tavily.com</b>) as <code>TAVILY_API_KEY</code>, on Day 1. Any new key for Days 2 to 4 is listed here when that day opens.</li>
+        <li><b>Groq</b> (<b>console.groq.com</b> → API Keys) as <code>GROQ_API_KEY</code>, every day. <b>Tavily</b> (<b>tavily.com</b>) as <code>TAVILY_API_KEY</code>, on Day 1. Day 2 needs no new key. Any new key for Days 3 and 4 is listed here when that day opens.</li>
+        <li><b>Day 2 needs a GPU:</b> in Colab, <b>Runtime → Change runtime type → T4 GPU</b>, before you run anything. Turning the books into numbers takes about 45 seconds on the free T4, and more than 10 minutes without it.</li>
         <li>In Colab, click the 🔑 <b>Secrets</b> icon, add each key with the name above, and switch <b>Notebook access</b> on.</li>
         <li>Speed limits: Groq allows about 8,000 tokens a minute and 200,000 a day per model. The notebooks wait and try again by themselves (<code>max_retries=10</code>), so a cell may pause for a few seconds. If a cell still ends with <code>RateLimitError</code>, wait a minute and run it again.</li>
         <li>Open the deck to follow along (arrow keys, <code>F</code> fullscreen, <code>Q</code> likely questions, <code>T</code> chalkboard), and run the notebook in Colab from top to bottom.</li>
@@ -175,7 +175,7 @@
     <a class="btn plain" href="../week-2/index.html">← week 2</a>
     <span class="btn plain off" aria-disabled="true">Next: week 4 · Multi-agent →</span>
   </nav>
-  <p class="foot">Day 1 is open · days 2 to 4 open as we reach them ✎</p>
+  <p class="foot">Days 1 and 2 are open · days 3 and 4 open as we reach them ✎</p>
 </div>
 <script src="../assets/js/site.js"></script>
 </body>

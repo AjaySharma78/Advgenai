@@ -32,7 +32,7 @@
     <div>
       <p class="note">week 3 · four days · theme: the index cards</p>
       <h1>Context &amp; <mark>memory</mark></h1>
-      <p class="lede">What the agent sees, and what it keeps. Day 1 is context engineering and memory: what fills the context window, why more context can make answers worse, and how to keep it small and right. Then the agent learns to search your own documents, to check its own searches, and to use ready-made tools with MCP. On Day 4 everything joins into a study assistant.</p>
+      <p class="lede">What the agent sees, and what it keeps. Day 1 is context engineering and memory: what fills the context window, why more context can make answers worse, and how to keep it small and right. Then the agent learns to search your own documents, to check its own searches, and to use and make tools with MCP. On Day 4 the whole week joins into one study agent.</p>
       <div class="stats">
         <span class="stat"><b>4</b> days</span>
         <span class="stat"><b>6</b> hours</span>
@@ -87,10 +87,10 @@
       <span class="soon">Coming soon</span>
       <div class="num"><small>Day</small><b>4</b><span class="mode">build</span></div>
       <div>
-        <h3>MCP and the study assistant</h3>
-        <p class="blurb">Connect the official LangChain docs server with MCP, then build the week's project: a study assistant with the course notes, memory of each student, a small context, and the docs. Measure it against a plain model.</p>
-        <ul class="leave"><li>Connect an MCP server and use its tools with <code>await</code></li><li>Join notes, memory, docs and middleware into one agent</li><li>Compare right answers and tokens with a plain model</li></ul>
-        <div class="meta"><span>90 min</span><span>deck + notebook</span></div>
+        <h3>MCP: use a server, make a server</h3>
+        <p class="blurb">Every tool so far lived inside your notebook. MCP puts tools on a server that any app can use. Connect the official LangChain docs server, turn Day 3's book search into your own MCP server, and give one study agent both, on a token diet.</p>
+        <ul class="leave"><li>Connect an MCP server with <code>MCPAdapter</code> and use its tools with <code>await</code></li><li>Make your own MCP server with FastMCP in three steps</li><li>Spend fewer tokens: only the tools and the text the agent needs</li></ul>
+        <div class="meta"><span>90 min</span><span>deck + notebook</span><span>T4 GPU</span></div>
       </div>
       <div class="actions">
         <span class="btn deck off" aria-disabled="true">Open deck →</span>
@@ -139,11 +139,11 @@
       </dl>
     </section>
     <section class="rc">
-      <h3><small>Day 4</small>MCP and the project</h3>
+      <h3><small>Day 4</small>MCP</h3>
       <dl>
-        <dt>What we build</dt><dd>The study assistant, and an eval table against a plain model.</dd>
-        <dt>Blocks used</dt><dd><code>MCPAdapter</code>, <code>await adapter.list_tools()</code>, <code>await agent.ainvoke()</code>, an async <code>@wrap_tool_call</code>, everything from Days 1 to 3.</dd>
-        <dt>What you learn</dt><dd>What MCP is, async tools, least privilege for tools, and measuring a RAG agent.</dd>
+        <dt>What we build</dt><dd>A small wrapper around the LangChain docs server, your own books server and notes server, and one study agent that uses them all.</dd>
+        <dt>Blocks used</dt><dd><code>MCPAdapter</code>, <code>await ...list_tools()</code>, <code>ainvoke</code>, FastMCP (<code>@mcp.tool</code>, <code>mcp.run()</code>), <code>%%writefile</code>, <code>ToolCallLimitMiddleware</code>, everything from Days 1 to 3.</dd>
+        <dt>What you learn</dt><dd>What MCP is (server, client, HTTP, stdio), async tools, giving an agent only the tools it needs, and the token diet.</dd>
       </dl>
     </section>
   </div>
@@ -152,17 +152,17 @@
     <section class="box green">
       <h3>By the end of the week you have</h3>
       <ul class="tick">
-        <li>A <b>study assistant</b> that answers from the course notes, remembers each student, and reads the official docs</li>
+        <li>A <b>study agent</b> that searches two textbooks, remembers each student, and reads the official docs</li>
         <li>The habit of looking at the <b>context</b>: what is in it, what it costs, and what could poison it</li>
-        <li>A comparison with <b>a plain model</b>, in numbers: right answers and tokens</li>
-        <li>Your own small <b>MCP server</b></li>
+        <li>Numbers behind your choices: <b>search quality</b> (Day 2), <b>paths and tokens</b> (Day 3), the <b>token diet</b> (Day 4)</li>
+        <li>Your own <b>MCP servers</b>: the book search and a notes server</li>
       </ul>
     </section>
     <section class="box blue">
       <h3>Before you start</h3>
       <ol>
-        <li><b>Groq</b> (<b>console.groq.com</b> → API Keys) as <code>GROQ_API_KEY</code>, every day. <b>Tavily</b> (<b>tavily.com</b>) as <code>TAVILY_API_KEY</code>, on Days 1 and 3. Day 2 needs no new key. Any new key for Day 4 is listed here when that day opens.</li>
-        <li><b>Days 2 and 3 need a GPU:</b> in Colab, <b>Runtime → Change runtime type → T4 GPU</b>, before you run anything. Turning the books into numbers takes about 45 seconds on the free T4, and more than 10 minutes without it.</li>
+        <li><b>Groq</b> (<b>console.groq.com</b> → API Keys) as <code>GROQ_API_KEY</code>, every day. <b>Tavily</b> (<b>tavily.com</b>) as <code>TAVILY_API_KEY</code>, on Days 1 and 3. Days 2 and 4 need no new key.</li>
+        <li><b>Days 2 to 4 need a GPU:</b> in Colab, <b>Runtime → Change runtime type → T4 GPU</b>, before you run anything. Turning the books into numbers takes about 45 seconds on the free T4, and more than 10 minutes without it.</li>
         <li>In Colab, click the 🔑 <b>Secrets</b> icon, add each key with the name above, and switch <b>Notebook access</b> on.</li>
         <li>Speed limits: Groq allows about 8,000 tokens a minute and 200,000 a day per model. The notebooks wait and try again by themselves (<code>max_retries=10</code>), so a cell may pause for a few seconds. If a cell still ends with <code>RateLimitError</code>, wait a minute and run it again.</li>
         <li>Open the deck to follow along (arrow keys, <code>F</code> fullscreen, <code>Q</code> likely questions, <code>T</code> chalkboard), and run the notebook in Colab from top to bottom.</li>

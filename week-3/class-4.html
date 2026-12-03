@@ -3,14 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Week 3 · Day 4: MCP and the study assistant (index cards)</title>
+<title>Week 3 · Day 4: MCP (index cards)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Patrick+Hand&family=Caveat:wght@500;700&family=Architects+Daughter&family=Gloria+Hallelujah&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/css/deck.css">
 <link rel="stylesheet" href="../assets/css/sketch.css">
 <link rel="stylesheet" href="../assets/css/themes.css">
-<style>h2 + .code, h2 + div > .code { margin-top: 30px; }  /* air between a heading and a code block */</style>
+<style>h2 + .code, h2 + div > .code { margin-top: 30px; }  /* air between a heading and a code block */
+#notes-panel, #btn-notes { display: none !important; }  /* the Q&A notes live in the presenter deck only */</style>
 </head>
 <body>
 
@@ -66,134 +67,173 @@
   </div>
   <div class="pad">
     <div class="eyebrow">Advanced Generative AI</div>
-    <h1>Plug in<br>the <em>docs</em></h1>
-    <p class="lede">MCP connects ready-made tool servers. Then the project: a study assistant with the notes, memory, and the official LangChain docs.</p>
+    <h1>One plug,<br><em>many</em> apps</h1>
+    <p class="lede">Week 3: MCP. Use someone else's tool server, make your own from Day 3's book search, and give one study agent both, on a token diet.</p>
   </div>
-  <div class="side-block"><div class="label">Today</div><p>Connect. Join.<br>Measure.</p></div>
+  <div class="side-block"><div class="label">Today</div><p>Use a server.<br>Make a server.<br>Spend fewer tokens.</p></div>
   <div class="accent-bar"></div>
-  <aside class="notes"><div class="qa-head"><b>Questions that may come up</b><span class="time">0:00 to 0:02</span></div><dl>
-    <dt>What is MCP?</dt><dd>The Model Context Protocol: a standard way for a server to offer tools to any AI app.</dd><dt>Which keys today?</dt><dd>Groq and Google, the same as Day 3. The docs server needs no key.</dd><dt>Is MCP in LangChain stable?</dt><dd>langchain.mcp is new and marked beta: it prints a warning, and the API may still change.</dd><dt>What is the project?</dt><dd>A study assistant: course notes (Day 3), memory (Day 2), small context (Day 1), and the docs (MCP).</dd>
-  </dl></aside>
 </section>
 
 <!-- ============ 02 ============ -->
 <section class="slide grid-bg">
-  <div class="meta-left"><span class="dot"></span>MCP</div><div class="slide-num"></div>
+  <div class="meta-left"><span class="dot"></span>What is MCP?</div><div class="slide-num"></div>
   <div class="pad">
-    <div class="eyebrow">Part 1 · a plug for tools</div>
-    <h2>One server, <em>many</em> apps</h2>
-    <div class="cards cols-3">
-      <div class="card "><div class="k">Before</div><h3>Tools inside your code</h3><p>Every app writes its own search, its own calendar, its own docs tool.</p></div>
-      <div class="card hot"><div class="k">With MCP</div><h3>Tools on a server</h3><p>The LangChain team runs a docs server. Any agent can connect and use its tools.</p></div>
-      <div class="card "><div class="k">Today</div><h3>docs.langchain.com/mcp</h3><p>Public, no key. Three tools: search, read files, send feedback.</p></div>
+    <div class="eyebrow">The idea</div>
+    <h2>Tools on a <em>server</em>, for any app</h2>
+    <div class="cards cols-2">
+      <div class="card "><div class="k">Before</div><h3>tools inside your code</h3><p>Every app writes its own search, its own notes, its own docs tool. Only that app can use them.</p></div>
+      <div class="card hot"><div class="k">With MCP</div><h3>tools on a server</h3><p>Write the tool once. Your agent, Claude, ChatGPT and VS Code can all plug in.</p></div>
     </div>
-    <div class="takeaway"><span class="lbl">Only the tools you need</span><span><code>submit_feedback</code> sends a message to the docs team: an <b>action</b>. We keep only the search tool.</span></div>
+    <table class="tbl" style="margin-top:22px">
+      <tr><th>Word</th><th>Meaning</th><th class="acc">Today</th></tr>
+      <tr><td><b>server</b></td><td>a program that offers tools</td><td>the LangChain docs; your books server</td></tr>
+      <tr><td><b>client</b></td><td>the app that uses them</td><td>your agent, through <code>MCPAdapter</code></td></tr>
+      <tr><td><b>HTTP</b></td><td>the server is somewhere else: a web address</td><td><code>https://docs.langchain.com/mcp</code></td></tr>
+      <tr><td><b>stdio</b></td><td>the app starts the server file on the same computer</td><td><code>books_server.py</code></td></tr>
+    </table>
   </div>
   <div class="accent-bar"></div>
-  <aside class="notes"><div class="qa-head"><b>Questions that may come up</b><span class="time">0:02 to 0:10</span></div><dl>
-    <dt>Is MCP only for LangChain?</dt><dd>No. It is an open standard; many apps and many servers use it.</dd><dt>What else can an MCP server offer?</dt><dd>Any tool: a calendar, a database, a company's internal search.</dd><dt>Why not give the agent all three tools?</dt><dd>Least privilege: an agent should not be able to act in the world when it only needs to read.</dd><dt>Can I write my own server?</dt><dd>Yes, in a few lines with FastMCP. That is Task 3 of the assignment.</dd>
-  </dl></aside>
 </section>
 
 <!-- ============ 03 ============ -->
 <section class="slide grid-bg">
-  <div class="meta-left"><span class="dot"></span>Connect</div><div class="slide-num"></div>
+  <div class="meta-left"><span class="dot"></span>Someone else's server</div><div class="slide-num"></div>
   <div class="pad">
-    <div class="eyebrow">async and await</div>
-    <h2>MCP tools are <em>asynchronous</em></h2>
-    <div class="code" style="font-size:23px;padding:28px 38px"><span class="k">from</span> langchain.mcp <span class="k">import</span> MCPAdapter
+    <div class="eyebrow">Part 1 · TODO 1 and CHECK 1</div>
+    <h2>Their server gives <em>too much</em></h2>
+    <div class="code" style="font-size:21px;padding:20px 28px"><span class="k">from</span> langchain.mcp <span class="k">import</span> MCPAdapter
 
-async with MCPAdapter("https://docs.langchain.com/mcp") as adapter:
-    docs_tools = await adapter.list_tools()
-
-docs_agent = create_agent(llm, tools=[docs_search], middleware=[shorten_tool_results])
-answer = await docs_agent.ainvoke({"messages": "How do I add short-term memory?"})</div>
-    <p class="caption">An MCP tool talks to a server over the internet, so you <code>await</code> it, and the agent runs with <code>await agent.ainvoke(...)</code>. In Colab, <code>await</code> works directly in a cell.</p>
+docs_server = MCPAdapter("https://docs.langchain.com/mcp")      <span class="c"># public: no key</span>
+docs_tools = await docs_server.list_tools()</div>
+    <div class="cards cols-3" style="margin-top:20px">
+      <div class="card "><div class="k">3 tools</div><h3>about 1,009 tokens per call</h3><p>4,038 characters of descriptions, sent on <b>every</b> call. And <code>submit_feedback</code> sends messages.</p></div>
+      <div class="card hot"><div class="k">1 search</div><h3>about 7,327 tokens</h3><p>10 whole pages: almost the free minute (8,000).</p></div>
+      <div class="card "><div class="k">5 of 10</div><h3>JavaScript pages</h3><p>No use in a Python course.</p></div>
+    </div>
+    <div class="takeaway"><span class="lbl">Two rules</span><span><b>Only the tools it needs</b> (keep the search) · <b>only the text it needs</b> (wrap it)</span></div>
   </div>
   <div class="accent-bar"></div>
-  <aside class="notes"><div class="qa-head"><b>Questions that may come up</b><span class="time">0:10 to 0:25, then you code</span></div><dl>
-    <dt>What does await do?</dt><dd>It waits for a slow operation, like a network call, to finish, without blocking everything else.</dd><dt>What happens with invoke instead of ainvoke?</dt><dd>An error: MCP tools have only an asynchronous version.</dd><dt>Do the tools still work after the async with block?</dt><dd>Yes. The docs say the tools stay callable after the block ends.</dd><dt>Why the beta warning?</dt><dd>langchain.mcp is new in LangChain 1.4. It works, but its API may still change.</dd>
-  </dl></aside>
 </section>
 
 <!-- ============ 04 ============ -->
 <section class="slide grid-bg">
-  <div class="meta-left"><span class="dot"></span>Too big for the context</div><div class="slide-num"></div>
+  <div class="meta-left"><span class="dot"></span>Wrap it small</div><div class="slide-num"></div>
   <div class="pad">
-    <div class="eyebrow">Day 1 again</div>
-    <h2>One search: <em>52,000</em> characters</h2>
-    <div class="code" style="font-size:25px;padding:28px 38px">@wrap_tool_call
-async <span class="k">def</span> shorten_tool_results(request, handler):
-    result = await handler(request)                 <span class="c"># run the tool</span>
-    result.content = str(result.content)[:3000]     <span class="c"># keep the first 3,000 characters</span>
-    <span class="k">return</span> result</div>
-    <p class="caption">The free Groq plan allows about 8,000 tokens a minute; one docs search is more than that. The same <code>@wrap_tool_call</code> as the Day 1 guard, written with <code>async def</code> and <code>await</code>, because MCP tools are asynchronous.</p>
+    <div class="eyebrow">Part 1 · TODO 2</div>
+    <h2>Their tool, <em>our size</em></h2>
+    <div class="code" style="font-size:19px;padding:18px 26px">@tool
+async <span class="k">def</span> search_docs(query: str) -&gt; str:
+    """Search the official LangChain and LangGraph documentation (Python)."""
+    found = await docs_search.ainvoke({"query": query})     <span class="c"># 10 results</span>
+    texts = []
+    <span class="k">for</span> result <span class="k">in</span> found:
+        <span class="k">if</span> "/python/" <span class="k">in</span> result["text"]:                       <span class="c"># only the Python pages</span>
+            texts.append(result["text"][:1000])                  <span class="c"># 1,000 characters each</span>
+    <span class="k">return</span> "\n\n".join(texts[:3])                              <span class="c"># the 3 best</span></div>
+    <table class="tbl" style="margin-top:16px">
+      <tr><th></th><th>Their tool</th><th class="acc">search_docs</th></tr>
+      <tr><td>Description the model reads</td><td>623 characters</td><td>one line</td></tr>
+      <tr><td>One search</td><td>10 pages, 29,310 characters</td><td>3 Python pages, 2,851 characters</td></tr>
+    </table>
+    <p class="caption">CHECK 2: a docs agent with <code>search_docs</code> answered the memory question with Python code, in <b>1,153 tokens</b>.</p>
   </div>
   <div class="accent-bar"></div>
-  <aside class="notes"><div class="qa-head"><b>Questions that may come up</b><span class="time">0:25 to 0:35, then you code</span></div><dl>
-    <dt>Why is the result so big?</dt><dd>The docs server returns many full sections of documentation for one query.</dd><dt>Does cutting lose the answer?</dt><dd>Sometimes. The first sections are the most relevant, so 3,000 characters is usually enough.</dd><dt>Why async def here?</dt><dd>In an asynchronous agent, a plain function middleware raises NotImplementedError. The async version works.</dd><dt>Could ContextEditingMiddleware do this?</dt><dd>No: it clears old tool results, but this one is too big already, on its own.</dd>
-  </dl></aside>
 </section>
 
 <!-- ============ 05 ============ -->
 <section class="slide grid-bg">
-  <div class="meta-left"><span class="dot"></span>The study assistant</div><div class="slide-num"></div>
+  <div class="meta-left"><span class="dot"></span>Make your own server</div><div class="slide-num"></div>
   <div class="pad">
-    <div class="eyebrow">Part 2 · the week in one agent</div>
-    <h2>Notes, memory, docs, <em>small context</em></h2>
-    <div class="code" style="font-size:20px;padding:22px 26px">study_agent = create_agent(
-    llm,
-    tools=[search_course_notes, save_memory, docs_search],                  <span class="c"># Day 3, Day 2, MCP</span>
-    middleware=[study_prompt, shorten_tool_results,                         <span class="c"># Day 2, Day 1</span>
-                SummarizationMiddleware(model=llm, trigger=("tokens", 3000), keep=("messages", 6))],
-    store=store, context_schema=Context, checkpointer=InMemorySaver(),
-)</div>
-    <p class="caption">Thread 1: "Remember that I find reducers confusing. What is a reducer?" Thread 2: "What did I find confusing? How do I add a checkpointer, according to the docs?"</p>
+    <div class="eyebrow">Part 2 · TODO 3 and TODO 4</div>
+    <h2>Day 3's search, as a <em>server</em></h2>
+    <div style="display:grid;grid-template-columns:1.45fr 1fr;gap:28px;margin-top:6px">
+      <div><div class="code" style="font-size:19px;padding:18px 22px">%%writefile books_server.py      <span class="c"># save the cell as a file</span>
+<span class="k">from</span> fastmcp <span class="k">import</span> FastMCP
+...                               <span class="c"># Day 3's search: books = ...</span>
+
+mcp = FastMCP("books")            <span class="c"># 1. name the server</span>
+
+@mcp.tool                         <span class="c"># 2. this function is a tool</span>
+<span class="k">def</span> search_books(query: str) -&gt; str:
+    """Search two textbooks ... with book and page."""
+    ...                           <span class="c"># Day 3's find_pages</span>
+
+mcp.run()                         <span class="c"># 3. start serving (stdio)</span></div></div>
+      <div class="cards" style="grid-template-columns:1fr;gap:14px">
+        <div class="card hot"><div class="k">Connect</div><h3>the same two lines</h3><p><code>MCPAdapter(Path("books_server.py"))</code>, then <code>await list_tools()</code>. A Path = start this file here; a URL = a server somewhere else.</p></div>
+        <div class="card "><div class="k">No print()</div><h3>in a stdio server</h3><p>Printed text would mix with the messages to the app.</p></div>
+      </div>
+    </div>
+    <p class="caption">First start: about a minute on a laptop CPU (it loads the model); then a search takes about a second. Ran TODO 4 twice? It closes the old server first: only one program may open the books folder.</p>
   </div>
   <div class="accent-bar"></div>
-  <aside class="notes"><div class="qa-head"><b>Questions that may come up</b><span class="time">0:40 to 1:00, then you code</span></div><dl>
-    <dt>Why one agent and not a graph?</dt><dd>The agent chooses between three tools by the question. A graph would need us to route by hand.</dd><dt>How does it know which tool?</dt><dd>The dynamic prompt says: course questions to the notes, LangChain code questions to the docs.</dd><dt>Why summarization here?</dt><dd>A long study session grows the context. Above 3,000 tokens the old messages become a summary.</dd><dt>Where is the guard of Day 1?</dt><dd>Add it for real use. In the assignment you protect the notes tool against a poisoned document.</dd>
-  </dl></aside>
 </section>
 
 <!-- ============ 06 ============ -->
 <section class="slide grid-bg">
-  <div class="meta-left"><span class="dot"></span>Evaluation</div><div class="slide-num"></div>
+  <div class="meta-left"><span class="dot"></span>Classwork 1</div><div class="slide-num"></div>
   <div class="pad">
-    <div class="eyebrow">Part 3 · more correct than a plain model?</div>
-    <h2>Right answers <em>and</em> tokens</h2>
-    <table class="tbl">
-      <tr><th></th><th>Right answers</th><th class="acc">Tokens</th></tr>
-      <tr><td>study assistant</td><td>your number</td><td>your number</td></tr>
-      <tr><td>plain model</td><td>your number</td><td>your number</td></tr>
-    </table>
-    <div class="takeaway"><span class="lbl">The same habit as Week 2</span><span>An eval set with right answers, a judge (<code>correct: bool</code>), and a decision that uses <b>both</b> numbers.</span></div>
+    <div class="eyebrow">Classwork 1 · build it yourself · about 12 minutes</div>
+    <h2>Your own <em>notes</em> server</h2>
+    <div style="margin-top:14px"><div class="num-row" style="padding:14px 0"><div class="n" style="font-size:36px;width:56px">1</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:30px">First cell (keep <code>%%writefile notes_server.py</code>): <code>FastMCP("notes")</code>, <code>save_note(note)</code> adds a line to <code>notes.txt</code>, <code>read_notes()</code> returns it (or <code>"No notes yet."</code>), then <code>mcp.run()</code>.</div></div><div class="num-row" style="padding:14px 0"><div class="n" style="font-size:36px;width:56px">2</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:30px">Second cell: connect with <code>MCPAdapter(Path("notes_server.py"))</code> and keep both tools by name.</div></div><div class="num-row" style="padding:14px 0"><div class="n" style="font-size:36px;width:56px">3</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:30px">Save <code>"My exam is on Friday."</code>, then print <code>read_notes</code>.</div></div></div>
+    <div class="takeaway"><span class="lbl">Done when</span><span>The check prints PASS: the note is in the server. Finished early? Add clear_notes(), and decide whether an agent should get it.</span></div>
   </div>
   <div class="accent-bar"></div>
-  <aside class="notes"><div class="qa-head"><b>Questions that may come up</b><span class="time">1:05 to 1:20, then you code</span></div><dl>
-    <dt>Why does the plain model do badly?</dt><dd>The questions are about our course, which it has never seen.</dd><dt>Is the study assistant always worth it?</dt><dd>For course questions, yes. For 'what is Python?', the plain model is enough and much cheaper.</dd><dt>How reliable is 4 questions?</dt><dd>Not very. It teaches the method; real teams use many more.</dd><dt>What goes in the assignment?</dt><dd>Chunk sizes, a forget tool, your own MCP server, a poisoned document, and a memo.</dd>
-  </dl></aside>
 </section>
 
 <!-- ============ 07 ============ -->
 <section class="slide grid-bg">
-  <div class="meta-left"><span class="dot"></span>Wrap-up</div><div class="slide-num"></div>
+  <div class="meta-left"><span class="dot"></span>One agent, two servers</div><div class="slide-num"></div>
   <div class="pad">
-    <div class="eyebrow">Week 3 in one page</div>
-    <h2>Context <em>and</em> memory</h2>
-    <table class="tbl">
-      <tr><th>Day</th><th>Idea</th><th class="acc">Blocks</th></tr>
-      <tr><td>1</td><td>context engineering</td><td>checkpointer, SummarizationMiddleware, ContextEditingMiddleware, a tool guard</td></tr>
-      <tr><td>2</td><td>long-term memory</td><td>InMemoryStore, ToolRuntime, context_schema, @dynamic_prompt</td></tr>
-      <tr><td>3</td><td>agentic RAG</td><td>text splitter, Google embeddings, InMemoryVectorStore, a search tool</td></tr>
-      <tr><td>4</td><td>MCP</td><td>MCPAdapter, await, ainvoke, an async middleware</td></tr>
+    <div class="eyebrow">Part 3 · TODO 5 and CHECK 5</div>
+    <h2>Your server <em>and</em> theirs</h2>
+    <svg class="diagram" viewBox="0 0 1760 330" style="margin-top:0;max-height:270px">
+      <rect class="box-acc" x="20" y="115" width="300" height="100"/><text class="tx-l" x="170" y="175" style="font-size:30px;fill:#fff">study_agent</text>
+      <path class="line" d="M320 150 L560 70" marker-end="url(#arrow)"/>
+      <path class="line" d="M320 180 L560 260" marker-end="url(#arrow)"/>
+      <rect class="box" x="560" y="20" width="420" height="100"/><text class="tx-l" x="770" y="80" style="font-size:28px">search_books</text>
+      <rect class="box" x="560" y="210" width="420" height="100"/><text class="tx-l" x="770" y="270" style="font-size:28px">search_docs (our wrapper)</text>
+      <line class="line" x1="980" y1="70" x2="1180" y2="70" marker-end="url(#arrow)"/><line class="line" x1="980" y1="260" x2="1180" y2="260" marker-end="url(#arrow)"/>
+      <rect class="box-soft" x="1180" y="20" width="560" height="100"/><text class="tx-l" x="1460" y="68" style="font-size:26px">books_server.py</text><text class="tx-s" x="1460" y="102" style="font-size:20px">yours · stdio · this machine</text>
+      <rect class="box-soft" x="1180" y="210" width="560" height="100"/><text class="tx-l" x="1460" y="258" style="font-size:26px">docs.langchain.com/mcp</text><text class="tx-s" x="1460" y="292" style="font-size:20px">theirs · HTTP · the internet</text>
+    </svg>
+    <table class="tbl" style="margin-top:12px">
+      <tr><th>Question</th><th>Tools</th><th class="acc">Tokens</th></tr>
+      <tr><td>Hi!</td><td>none</td><td>308</td></tr><tr><td>Python question</td><td>search_books</td><td>1,254</td></tr><tr><td>LangChain question</td><td>search_docs</td><td>1,693</td></tr>
     </table>
-    <p class="caption"><b>Next week: multi-agent systems.</b> Several agents, and when one agent is enough.</p>
+    <div class="ex-strip" style="margin-top:14px"><span class="lbl">The diet</span> descriptions 1,009 → 16 tokens per call · one docs search 7,327 → 712 tokens</div>
   </div>
   <div class="accent-bar"></div>
-  <aside class="notes"><div class="qa-head"><b>Questions that may come up</b><span class="time">1:25 to 1:30</span></div><dl>
-    <dt>What is the one sentence to remember?</dt><dd>Decide what the model sees, what it keeps, and where its knowledge comes from, then measure it.</dd><dt>When is the assignment due?</dt><dd>Before Week 4. It takes about 60 minutes.</dd><dt>What if a cell fails with RateLimitError or RESOURCE_EXHAUSTED?</dt><dd>Wait a minute and run it again. If the daily allowance is used up, continue the next day.</dd><dt>What is Week 4?</dt><dd>Multi-agent systems: when to split work between agents, and how they hand it over.</dd>
-  </dl></aside>
+</section>
+
+<!-- ============ 08 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Classwork 2</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Classwork 2 · build it yourself · about 10 minutes</div>
+    <h2>A study agent that <em>remembers</em></h2>
+    <div style="margin-top:14px"><div class="num-row" style="padding:14px 0"><div class="n" style="font-size:36px;width:56px">1</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:30px">Write <code>MEMORY_PROMPT</code>: <code>STUDY_PROMPT</code> + a fact about the student → <code>save_note</code>; a question about the student → <code>read_notes</code> first.</div></div><div class="num-row" style="padding:14px 0"><div class="n" style="font-size:36px;width:56px">2</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:30px">Make <code>memory_agent</code> with <b>four</b> tools and <code>ToolCallLimitMiddleware(run_limit=3)</code>.</div></div><div class="num-row" style="padding:14px 0"><div class="n" style="font-size:36px;width:56px">3</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:30px">Ask: <i>Please remember: my goal is to build a chatbot for my college.</i> Then: <i>What is my goal, and when is my exam?</i></div></div></div>
+    <div class="takeaway"><span class="lbl">Done when</span><span>The check prints PASS: the agent read the notes and found Friday (saved in Classwork 1). Compare its tokens with CHECK 5.</span></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 09 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Wrap-up</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Week 3 in one agent</div>
+    <h2>One plug, <em>many</em> apps</h2>
+    <div class="cards cols-4">
+      <div class="card "><div class="k">Use</div><h3>MCPAdapter</h3><p>A URL or a Path, then <code>await list_tools()</code>.</p></div>
+      <div class="card "><div class="k">Make</div><h3>FastMCP</h3><p>A name, <code>@mcp.tool</code>, <code>mcp.run()</code>.</p></div>
+      <div class="card hot"><div class="k">Diet</div><h3>fewer tokens</h3><p>Only the tools it needs, only the text it needs.</p></div>
+      <div class="card "><div class="k">Week 3</div><h3>one agent</h3><p>Small context, memory, the books, the docs.</p></div>
+    </div>
+    <div class="ex-strip" style="margin-top:22px"><span class="lbl">Other apps</span> the same server plugs into <b>Claude Code, Codex, VS Code</b>; ChatGPT needs it on the internet, with a login</div>
+    <div class="ex-strip" style="margin-top:12px"><span class="lbl">Next week</span> <b>Multi-agent systems</b>: several agents working together, and when not to use more than one</div>
+  </div>
+  <div class="accent-bar"></div>
 </section>
 
 </div><!-- /deck-stage -->
@@ -201,7 +241,7 @@ async <span class="k">def</span> shorten_tool_results(request, handler):
 
 <div class="deck-controls">
   <button id="btn-prev" aria-label="Previous">&larr;</button>
-  <span id="counter">01 / 07</span>
+  <span id="counter">01 / 09</span>
   <button id="btn-next" aria-label="Next">&rarr;</button>
   <button id="btn-theme">Theme (T)</button>
   <button id="btn-notes">Questions (Q)</button>

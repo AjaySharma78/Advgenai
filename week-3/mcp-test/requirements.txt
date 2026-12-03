@@ -1,0 +1,19 @@
+# Week 3, Day 4: MCP test folder. Use Python 3.12 (3.10 to 3.13 should work).
+# Install:  pip install -r requirements.txt
+# The versions are fixed on purpose: they are the ones this folder was tested with,
+# and qdrant_books (the saved database) opens reliably only with the same qdrant-client.
+
+# The agent and MCP
+langchain[mcp]==1.5.2                        # create_agent, and the MCP client MCPAdapter (langchain.mcp)
+fastmcp==4.2.6                               # makes the MCP servers (and is the client under MCPAdapter)
+langchain-groq==1.2.1                        # the Groq chat model
+python-dotenv==1.2.4                         # reads the keys from the .env file
+
+# The search over the PDF (Day 2's steps)
+llama-index-core==0.14.26                    # split, index, search
+llama-index-embeddings-google-genai==0.7.0   # Google's embedding model (gemini-embedding-001)
+llama-index-vector-stores-qdrant==0.11.0     # LlamaIndex + Qdrant
+qdrant-client==1.20.0                        # the Qdrant vector database (saved in the folder qdrant_books)
+fastembed==0.9.1                             # BM25, the keyword half of the hybrid search
+llama-index-readers-file==0.8.0              # reads the PDF page by page
+pymupdf==2.2                                 # the PDF reader under it

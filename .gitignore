@@ -4,3 +4,6 @@ __pycache__/
 
 # Instructor-only lab solutions: do not publish
 # *_solution.ipynb
+
+# macOS folder files
+.DS_Store

@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en" data-week="4">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 4 · Day 2: Handoffs and skills (sticky wall)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Patrick+Hand&family=Caveat:wght@500;700&family=Architects+Daughter&family=Permanent+Marker&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/deck.css">
+<link rel="stylesheet" href="../assets/css/sketch.css">
+<link rel="stylesheet" href="../assets/css/themes.css">
+<style>h2 + .code, h2 + div > .code { margin-top: 30px; }  /* air between a heading and a code block */
+#notes-panel, #btn-notes { display: none !important; }  /* the Q&A notes live in the presenter deck only */</style>
+</head>
+<body>
+
+<!-- shared arrowheads for every diagram -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker>
+    <marker id="arrow-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent-line)"/></marker>
+    <!-- makes lines and boxes look hand-drawn -->
+    <filter id="rough" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="7" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="4" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+</svg>
+
+<div class="progress"></div>
+<div class="deck-viewport">
+<div class="deck-stage">
+
+<!-- ============ 01 ============ -->
+<section class="slide grid-bg title-slide">
+  <div class="meta-left"><span class="dot"></span>Week 4 · Day 2</div>
+  <div class="title-meta-right">90 min · You build</div>
+  <div class="geo">
+    <svg class="doodle" viewBox="0 0 420 440" aria-hidden="true"><g filter="url(#rough)">
+      <rect class="fill-y" x="20" y="120" width="150" height="150" rx="10"/><rect class="ink" x="20" y="120" width="150" height="150" rx="10"/>
+      <rect class="fill-b" x="250" y="40" width="150" height="150" rx="10"/><rect class="ink" x="250" y="40" width="150" height="150" rx="10"/>
+      <rect class="fill-g" x="250" y="250" width="150" height="150" rx="10"/><rect class="ink" x="250" y="250" width="150" height="150" rx="10"/>
+      <path class="ink" d="M170 170 Q215 120 246 116"/><path class="ink" d="M232 104 L248 116 L232 128"/>
+      <path class="ink" d="M325 190 L325 246"/><path class="ink" d="M313 232 L325 248 L337 232"/>
+      <circle class="dot" cx="75" cy="180" r="9"/><circle class="dot" cx="115" cy="180" r="9"/><path class="ink" d="M70 215 Q95 235 120 215"/>
+    </g><text x="210" y="434" style="font-size:34px;text-anchor:middle" transform="rotate(-3 210 434)">over to you!</text></svg>
+  </div>
+  <div class="pad">
+    <div class="eyebrow">Advanced Generative AI</div>
+    <h1>Pass the<br><em>conversation</em></h1>
+    <p class="lede">Week 4, Day 2: handoffs, where the next agent talks to the student directly, and skills, where one agent loads new instructions instead.</p>
+  </div>
+  <div class="side-block"><div class="label">Today</div><p>Handoffs.<br>One agent, many desks.<br>Skills.</p></div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 02 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Yesterday</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">What the supervisor showed us</div>
+    <h2>Two <em>problems</em> with reporting back</h2>
+    <div class="cards cols-3">
+      <div class="card "><div class="k">Blind</div><h3>Specialists cannot see the chat</h3><p>The supervisor had to copy the student id, the subject and every number into each request.</p></div>
+      <div class="card "><div class="k">Double</div><h3>Two models per answer</h3><p>The supervisor's model and the specialist's, and the reply was read again.</p></div>
+      <div class="card hot"><div class="k">Today</div><h3>Pass the whole chat</h3><p>The next desk sees everything, and talks to the student itself.</p></div>
+    </div>
+    <div class="takeaway"><span class="lbl">The picture</span><span>A college office: the front desk checks your card, sends you to the <b>library window</b>, which sends you to <b>accounts</b>. Each window sees you.</span></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 03 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Supervisor or handoff</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 1 · who talks to the student?</div>
+    <h2>Report back, or <em>hand over</em></h2>
+    <svg class="diagram" viewBox="0 0 1760 400" style="margin-top:20px">
+      <text class="tx-lbl" x="380" y="24" style="font-size:22px">SUPERVISOR (DAY 1)</text>
+      <rect class="box" x="80" y="50" width="240" height="80"/><text class="tx-l" x="200" y="100" style="font-size:26px">student</text>
+      <rect class="box-acc" x="440" y="50" width="280" height="80"/><text class="tx-l" x="580" y="100" style="font-size:26px">supervisor</text>
+      <path class="line" d="M320 90 L440 90" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+      <rect class="box-soft" x="440" y="250" width="280" height="80"/><text class="tx-l" x="580" y="300" style="font-size:26px">library</text>
+      <path class="line" d="M560 130 L560 250" marker-end="url(#arrow)"/><path class="line" d="M600 250 L600 130" marker-end="url(#arrow)"/>
+      <text class="tx-s" x="580" y="370" style="font-size:22px">sees only the request</text>
+      <text class="tx-lbl" x="1300" y="24" style="font-size:22px">HANDOFFS (TODAY)</text>
+      <rect class="box" x="960" y="50" width="240" height="80"/><text class="tx-l" x="1080" y="100" style="font-size:26px">student</text>
+      <rect class="box-acc" x="1340" y="50" width="300" height="80"/><text class="tx-l" x="1490" y="100" style="font-size:26px">front desk</text>
+      <rect class="box-acc" x="1340" y="250" width="300" height="80"/><text class="tx-l" x="1490" y="300" style="font-size:26px">library</text>
+      <path class="line" d="M1200 90 L1340 90" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+      <path class="line" d="M1490 130 L1490 250" marker-end="url(#arrow)"/>
+      <path class="line" d="M1200 120 L1340 280" marker-end="url(#arrow)" marker-start="url(#arrow)" style="stroke-dasharray:8 8"/>
+      <text class="tx-s" x="1490" y="370" style="font-size:22px">sees the whole chat, talks directly</text>
+    </svg>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 04 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>The difference</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 1 · side by side</div>
+    <h2>Handoffs <em>enforce order</em></h2>
+    <table class="tbl">
+      <tr><th></th><th>Supervisor</th><th class="acc">Handoffs</th></tr>
+      <tr><td>Talks to the student</td><td>always the supervisor</td><td><b>the active desk</b></td></tr>
+      <tr><td>A specialist sees</td><td>only the request</td><td>the <b>whole chat</b> and the shared state</td></tr>
+      <tr><td>Next turn starts at</td><td>the supervisor</td><td><b>the desk you were sent to</b></td></tr>
+      <tr><td>Good for</td><td>separate jobs, one voice</td><td>multi-turn chats, <b>steps in a fixed order</b></td></tr>
+    </table>
+    <div class="takeaway"><span class="lbl">Watch out</span><span><b>Ping-pong</b>: two desks that keep sending the student back and forth. A tool-call limit stops it.</span></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 05 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>State</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 2 · TODO 1</div>
+    <h2>Which desk is <em>talking</em>?</h2>
+    <div class="code" style="font-size:22px;padding:24px 30px">class DeskState(AgentState):             <span class="c"># AgentState already has "messages"</span>
+    current_desk: NotRequired[str]       <span class="c"># "front_desk", "library" or "accounts"</span>
+    student_id: NotRequired[str]         <span class="c"># set once, read by every desk</span></div>
+    <div class="cards cols-2" style="margin-top:22px">
+      <div class="card "><div class="k">Start here</div><h3>One agent, many desks</h3><p>The LangChain docs recommend it for most handoffs: it is simpler than separate agents.</p></div>
+      <div class="card hot"><div class="k">Shared</div><h3>No more copying</h3><p>The front desk saves the student id once. The library and accounts read it from the state.</p></div>
+    </div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 06 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>A tool that changes state</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 2 · TODO 2 and TODO 3</div>
+    <h2>A tool can return a <em>Command</em></h2>
+    <div class="code" style="font-size:19px;padding:20px 26px">@tool
+<span class="k">def</span> transfer_to_library(runtime: ToolRuntime[None, DeskState]) -&gt; Command:
+    """Send the student to the library desk: books, loans and overdue books."""
+    <span class="k">return</span> Command(update={
+        "messages": [ToolMessage(content="Transferred to the library desk.",
+                                 tool_call_id=runtime.tool_call_id)],   <span class="c"># every tool call needs an answer</span>
+        "current_desk": "library",                                      <span class="c"># the handoff itself</span>
+    })</div>
+    <div class="cards cols-2" style="margin-top:18px">
+      <div class="card "><div class="k">Text</div><h3>Until now</h3><p>A tool returned text, and the text became the tool result.</p></div>
+      <div class="card hot"><div class="k">Command</div><h3>From today</h3><p>An order to <b>update the state</b>: add a message, change the desk, save the student id.</p></div>
+    </div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 07 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>The desk hook</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 3 · TODO 4 and TODO 5</div>
+    <h2>Before every call, <em>pick the desk</em></h2>
+    <div class="code" style="font-size:19px;padding:20px 26px">DESKS = {"front_desk": (prompt, [verify_student, transfer_to_library, transfer_to_accounts]),
+         "library":    (prompt, [search_books, check_my_loans, transfer_to_accounts, ...]),
+         "accounts":   (prompt, [get_fee, calculator, my_library_fine, ...])}
+
+@wrap_model_call
+<span class="k">def</span> desk_hook(request, handler):
+    desk = request.state.get("current_desk", "front_desk")
+    prompt, tools = DESKS[desk]
+    <span class="k">return</span> handler(request.override(system_prompt=prompt, tools=tools))
+
+college = create_agent(llm, tools=ALL_DESK_TOOLS, state_schema=DeskState,
+                       middleware=[desk_hook, ToolCallLimitMiddleware(run_limit=8)], checkpointer=InMemorySaver())</div>
+    <p class="caption">Like <code>@dynamic_prompt</code> in Week 3, but it can change the <b>tools</b> too.</p>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 08 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Order, by code</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 3 · the sequential constraint</div>
+    <h2>No card, <em>no loans</em></h2>
+    <div class="cards cols-3">
+      <div class="card "><div class="k">Front desk</div><h3>No data tools</h3><p>Only <code>verify_student</code> and the transfers. It <b>cannot</b> look up loans, whatever the student says.</p></div>
+      <div class="card hot"><div class="k">Enforced</div><h3>By your code</h3><p>Not by asking nicely in a prompt: the tool is not there until the desk changes.</p></div>
+      <div class="card "><div class="k">Asking is right</div><h3>"What is your id?"</h3><p>Yesterday a specialist replied <code>MISSING:</code>. Today the desk <b>talks to the student</b>, so it asks.</p></div>
+    </div>
+    <div class="takeaway"><span class="lbl">The rule</span><span>Who talks to the user changes what a good agent does when a detail is missing.</span></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 09 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>One conversation</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 3 · CHECK 1 · thread "ram-1"</div>
+    <h2>Each turn starts where the <em>last ended</em></h2>
+    <table class="tbl">
+      <tr><th>Turn</th><th>Ram says</th><th>Desks on the way</th><th class="acc">Ends at</th></tr>
+      <tr><td>1</td><td>"I am S101. Which of my books are overdue?"</td><td>front desk: verify, transfer</td><td><b>library</b></td></tr>
+      <tr><td>2</td><td>"How much is my fine?"</td><td>library: transfer</td><td><b>accounts</b></td></tr>
+      <tr><td>3</td><td>"Is there a book about networks?"</td><td>accounts: transfer</td><td><b>library</b></td></tr>
+    </table>
+    <div class="takeaway"><span class="lbl">The checkpointer</span><span>saves <code>current_desk</code> and <code>student_id</code> with the messages, so turn 2 never asks "who are you?".</span></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 10 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Classwork 1</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Classwork 1 · build it yourself · about 10 minutes</div>
+    <h2>Open an <em>exams office</em></h2>
+    <div style="margin-top:14px"><div class="num-row" style="padding:14px 0"><div class="n" style="font-size:36px;width:56px">1</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:30px">A tool <code>transfer_to_exams</code>, using <code>handoff(runtime, "exams")</code>.</div></div><div class="num-row" style="padding:14px 0"><div class="n" style="font-size:36px;width:56px">2</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:30px"><code>DESKS2</code>: a new <code>"exams"</code> desk (<code>get_exam_date</code>, <code>get_timetable</code>), and the transfer added to the front desk.</div></div><div class="num-row" style="padding:14px 0"><div class="n" style="font-size:36px;width:56px">3</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:30px"><code>college2</code> with <code>make_desk_hook(DESKS2)</code> and every tool.</div></div><div class="num-row" style="padding:14px 0"><div class="n" style="font-size:36px;width:56px">4</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:30px"><i>"I am S102. When is my AI exam?"</i> in thread <code>sita-1</code>. Run the check.</div></div></div>
+    <div class="takeaway"><span class="lbl">Done when</span><span>the desk is <b>exams</b> and the answer says <b>19 December</b>. Finished early? Ask for the exam fee and count the handoffs.</span></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 11 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Separate agents</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 4 · TODO 6</div>
+    <h2>Agents as <em>graph nodes</em></h2>
+    <div style="display:grid;grid-template-columns:1.25fr 1fr;gap:30px;margin-top:24px">
+      <div><div class="code" style="font-size:18px;padding:20px 24px"><span class="k">return</span> Command(
+    goto="accounts",                     <span class="c"># the node to run next</span>
+    update={"active_agent": "accounts",
+            "messages": [last_ai, done]},
+    graph=Command.PARENT)                <span class="c"># an order for the OUTER graph</span>
+
+<span class="k">def</span> route_after_agent(state):
+    last = state["messages"][-1]
+    <span class="k">if</span> isinstance(last, AIMessage) <span class="k">and not</span> last.tool_calls:
+        <span class="k">return</span> "__end__"                  <span class="c"># a final answer</span>
+    <span class="k">return</span> state.get("active_agent")</div></div>
+      <svg class="diagram" viewBox="0 0 700 420">
+        <rect class="box" x="230" y="0" width="240" height="70"/><text class="tx-l" x="350" y="46" style="font-size:24px">START</text>
+        <path class="line" d="M300 70 L160 150" marker-end="url(#arrow)"/><path class="line" d="M400 70 L540 150" marker-end="url(#arrow)" style="stroke-dasharray:8 8"/>
+        <rect class="box-acc" x="20" y="150" width="280" height="80"/><text class="tx-l" x="160" y="200" style="font-size:26px">library</text>
+        <rect class="box-acc" x="400" y="150" width="280" height="80"/><text class="tx-l" x="540" y="200" style="font-size:26px">accounts</text>
+        <path class="line" d="M300 180 L400 180" marker-end="url(#arrow)"/><path class="line" d="M400 205 L300 205" marker-end="url(#arrow)"/>
+        <path class="line" d="M160 230 L330 330" marker-end="url(#arrow)"/><path class="line" d="M540 230 L370 330" marker-end="url(#arrow)"/>
+        <rect class="box" x="230" y="330" width="240" height="70"/><text class="tx-l" x="350" y="376" style="font-size:24px">END</text>
+      </svg>
+    </div>
+    <p class="caption">The next turn starts at <code>active_agent</code>: "And the lab fee?" goes straight to accounts.</p>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 12 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Hook or graph?</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 4 · which one</div>
+    <h2>Start with the <em>hook</em></h2>
+    <div class="cards cols-2" style="margin-top:30px">
+      <div class="card hot"><div class="k">One agent + hook</div><h3>Less code</h3><p>One state, one place to read it, one checkpointer. The docs: use it "for most handoffs use cases".</p></div>
+      <div class="card "><div class="k">Graph of agents</div><h3>Really separate agents</h3><p>A different model each, their own memory, or an agent another team built. The docs: "only … when you need bespoke agent implementations".</p></div>
+    </div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 13 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Skills</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 5 · TODO 7</div>
+    <h2>Other <em>instructions</em>, not another agent</h2>
+    <div class="code" style="font-size:19px;padding:20px 26px">SKILLS = {"library_rules": {"description": "borrowing rules ...", "instructions": "..."},
+          "scholarships":  {"description": "fee discount rules",  "instructions": "..."},
+          "exam_coach":    {"description": "a revision plan",     "instructions": "..."}}
+
+@tool
+<span class="k">def</span> load_skill(name: str) -&gt; str:
+    """Load the full instructions of one skill by its name, before you answer a question about it."""
+    <span class="k">return</span> SKILLS[name]["instructions"]
+
+skills_agent = create_agent(llm, tools=[load_skill, ...], system_prompt=skills_prompt())  <span class="c"># lists only descriptions</span></div>
+    <div class="takeaway"><span class="lbl">Week 3</span><span>This is <b>select</b>, for instructions: the long rules enter the window only when the question needs them.</span></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 14 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Measure skills</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 5 · CHECK 4</div>
+    <h2>Smaller prompt, <em>one more call</em></h2>
+    <table class="tbl">
+      <tr><th>Agent</th><th>First call reads</th><th>Model calls</th><th class="acc">Tokens in all</th></tr>
+      <tr><td><b>inline</b>: every rule in the prompt</td><td>__</td><td>__</td><td>__</td></tr>
+      <tr><td><b>skills</b>: descriptions + <code>load_skill</code></td><td>__</td><td>__</td><td>__</td></tr>
+    </table>
+    <div class="cards cols-2" style="margin-top:24px">
+      <div class="card "><div class="k">3 skills</div><h3>About even</h3><p>Saved on the prompt, spent on the extra call.</p></div>
+      <div class="card hot"><div class="k">30 skills</div><h3>Skills win</h3><p>The inline prompt is huge on every call; the skills agent still loads one.</p></div>
+    </div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 15 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Classwork 2</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Classwork 2 · build it yourself · about 10 minutes</div>
+    <h2>Write your own <em>skill</em></h2>
+    <div style="margin-top:14px"><div class="num-row" style="padding:14px 0"><div class="n" style="font-size:36px;width:56px">1</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:30px">Add <code>"canteen_guide"</code> to <code>SKILLS</code>: a one-line description and three rules you invent.</div></div><div class="num-row" style="padding:14px 0"><div class="n" style="font-size:36px;width:56px">2</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:30px">Build <code>skills_agent2</code>, calling <code>skills_prompt()</code> again so the new skill is listed.</div></div><div class="num-row" style="padding:14px 0"><div class="n" style="font-size:36px;width:56px">3</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:30px">Ask a question only your skill can answer, with a <code>Meter</code>.</div></div><div class="num-row" style="padding:14px 0"><div class="n" style="font-size:36px;width:56px">4</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:30px">Print which skills it loaded.</div></div></div>
+    <div class="takeaway"><span class="lbl">Done when</span><span>it loaded <b>canteen_guide</b> and answered from <b>your</b> rules. Finished early? Ask a question that needs two skills.</span></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 16 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Choosing</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 6 · four ways</div>
+    <h2>Who talks, and what must each part <em>see</em>?</h2>
+    <table class="tbl">
+      <tr><th>Pattern</th><th>Talks to the student</th><th class="acc">Best when</th></tr>
+      <tr><td><b>One agent</b></td><td>the agent</td><td>few tools, one job</td></tr>
+      <tr><td><b>Skills</b></td><td>the one agent</td><td>many specializations that are <b>instructions</b></td></tr>
+      <tr><td><b>Supervisor</b></td><td>the supervisor</td><td>separate jobs, one voice, central control</td></tr>
+      <tr><td><b>Handoffs</b></td><td>the active desk</td><td>multi-turn chats, <b>steps in a fixed order</b></td></tr>
+    </table>
+    <div class="ex-strip" style="margin-top:22px"><span class="lbl">Talk about it</span> a bank bot that checks your identity first · a writing helper with CV and cover-letter rules · a travel planner with flights, hotels and weather · a one-subject homework helper</div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 17 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Wrap-up</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">How it fits together</div>
+    <h2>Hand over, or <em>load up</em></h2>
+    <div class="cards cols-4">
+      <div class="card "><div class="k">State</div><h3>Who is talking</h3><p><code>current_desk</code> and shared fields, saved by the checkpointer.</p></div>
+      <div class="card hot"><div class="k">Command</div><h3>Tools change state</h3><p>A <code>ToolMessage</code> plus the update: that is a handoff.</p></div>
+      <div class="card "><div class="k">Hook</div><h3>Desk = prompt + tools</h3><p><code>@wrap_model_call</code> swaps them, and enforces the order.</p></div>
+      <div class="card "><div class="k">Skills</div><h3>Instructions on demand</h3><p>One agent, <code>load_skill</code>, descriptions in the prompt.</p></div>
+    </div>
+    <div class="ex-strip" style="margin-top:26px"><span class="lbl">Next class</span> <b>Teams in a workflow</b>: agents that run in parallel, reply in a shape your code can check, and share the decisions they must agree on</div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+</div><!-- /deck-stage -->
+</div><!-- /deck-viewport -->
+
+<div class="deck-controls">
+  <button id="btn-prev" aria-label="Previous">&larr;</button>
+  <span id="counter">01 / 17</span>
+  <button id="btn-next" aria-label="Next">&rarr;</button>
+  <button id="btn-theme">Theme (T)</button>
+  <button id="btn-notes">Questions (Q)</button>
+  <button id="btn-full">Full (F)</button>
+</div>
+<div class="notes-panel" id="notes-panel"></div>
+
+<script src="../assets/js/deck.js"></script>
+</body>
+</html>

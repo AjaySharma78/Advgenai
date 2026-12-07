@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en" data-week="4">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 4 · Day 3: Teams in a workflow (sticky wall)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Patrick+Hand&family=Caveat:wght@500;700&family=Architects+Daughter&family=Permanent+Marker&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/deck.css">
+<link rel="stylesheet" href="../assets/css/sketch.css">
+<link rel="stylesheet" href="../assets/css/themes.css">
+<style>h2 + .code, h2 + div > .code { margin-top: 30px; }  /* air between a heading and a code block */
+#notes-panel, #btn-notes { display: none !important; }  /* the Q&A notes live in the presenter deck only */</style>
+</head>
+<body>
+
+<!-- shared arrowheads for every diagram -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker>
+    <marker id="arrow-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent-line)"/></marker>
+    <!-- makes lines and boxes look hand-drawn -->
+    <filter id="rough" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="7" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="4" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+</svg>
+
+<div class="progress"></div>
+<div class="deck-viewport">
+<div class="deck-stage">
+
+<!-- ============ 01 ============ -->
+<section class="slide grid-bg title-slide">
+  <div class="meta-left"><span class="dot"></span>Week 4 · Day 3</div>
+  <div class="title-meta-right">90 min · You build</div>
+  <div class="geo"><svg class="doodle" viewBox="0 0 420 440" aria-hidden="true"><g filter="url(#rough)">
+  <rect class="fill-y" x="150" y="10" width="120" height="70" rx="10"/><rect class="ink" x="150" y="10" width="120" height="70" rx="10"/>
+  <rect class="fill-b" x="20" y="160" width="120" height="70" rx="10"/><rect class="ink" x="20" y="160" width="120" height="70" rx="10"/>
+  <rect class="fill-g" x="280" y="160" width="120" height="70" rx="10"/><rect class="ink" x="280" y="160" width="120" height="70" rx="10"/>
+  <rect class="fill-p" x="150" y="310" width="120" height="70" rx="10"/><rect class="ink" x="150" y="310" width="120" height="70" rx="10"/>
+  <path class="ink" d="M190 80 L90 158"/><path class="ink" d="M230 80 L330 158"/><path class="ink" d="M80 230 L190 308"/><path class="ink" d="M340 230 L230 308"/>
+</g><text x="210" y="434" style="font-size:34px;text-anchor:middle" transform="rotate(-3 210 434)">all agree!</text></svg></div>
+  <div class="pad">
+    <div class="eyebrow">Advanced Generative AI</div>
+    <h1>Teams in a<br><em>workflow</em></h1>
+    <p class="lede">Week 4, Day 3: agents as steps of a graph. Parallel where the parts are independent, replies your code can check, and one brief everyone follows.</p>
+  </div>
+  <div class="side-block"><div class="label">Today</div><p>Structured replies.<br>The clash.<br>The shared brief.</p></div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 02 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Who decides?</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Day 1, Day 2, today</div>
+    <h2>Now <em>your code</em> decides the order</h2>
+    <div class="cards cols-3" style="margin-top:26px">
+      <div class="card "><div class="k">Day 1</div><h3>The supervisor's model</h3><p>Decided who worked next, one step at a time. Nothing ran in parallel.</p></div>
+      <div class="card "><div class="k">Day 2</div><h3>The active desk</h3><p>Decided where the student goes next.</p></div>
+      <div class="card hot"><div class="k">Today</div><h3>Your graph</h3><p>Agents are steps of a LangGraph workflow, like Week 2, but each step has its own tools.</p></div>
+    </div>
+    <div class="takeaway"><span class="lbl">Job</span><span>Plan the <b>Himal College Tech Fest</b> with a venue agent, a budget agent and a publicity agent.</span></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 03 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Structured replies</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 1 · TODO 1</div>
+    <h2>A reply your code can <em>read</em></h2>
+    <div class="code" style="font-size:21px;padding:20px 26px"><span class="k">class</span> VenuePlan(BaseModel):
+    room: str = Field(description="the room's exact name")
+    date: str = Field(description="a date like '21 December'")
+    capacity: int = Field(description="how many people the room holds")</div>
+    <div class="cards cols-2" style="margin-top:26px">
+      <div class="card "><div class="k">Paragraph</div><h3>For people</h3><p>"We booked the lovely Main Hall for the 21st…" Code cannot check it.</p></div>
+      <div class="card hot"><div class="k">Object</div><h3>For code</h3><p><code>plan.room</code>, <code>plan.date</code>, <code>plan.capacity</code>: compare them with an <code>if</code>.</p></div>
+    </div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 04 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>response_format</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 1 · TODO 2</div>
+    <h2>The agent ends by <em>filling in</em> the class</h2>
+    <div class="code" style="font-size:19px;padding:20px 26px">venue_agent = create_agent(llm, tools=[find_rooms, is_room_free],
+    system_prompt="You book rooms at Himal College. ...",
+    response_format=ToolStrategy(VenuePlan))       <span class="c"># fill the fields with one last tool call</span>
+
+plan = venue_agent.invoke({"messages": "A room for 150 people on 20 December."})["structured_response"]
+plan.room       <span class="c"># 'Open Ground': the Main Hall is booked that day</span></div>
+    <div class="takeaway"><span class="lbl">Week 2</span><span><code>with_structured_output</code> did this for one call. <code>response_format</code> does it for a whole agent, after its tools.</span></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 05 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>The clash</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 2 · three agents, no shared decisions</div>
+    <h2>"Plan the Tech Fest in <em>December</em>."</h2>
+    <table class="tbl"><tr><th>Agent</th><th>Has to invent</th><th class="acc">Likely result</th></tr><tr><td>venue</td><td>the date, the number of people</td><td>a room on some date</td></tr><tr><td>budget</td><td>the number of people</td><td>a total for some crowd</td></tr><tr><td>publicity</td><td>the date <b>and</b> the room</td><td>a poster for a fest that may not exist</td></tr></table>
+    <div class="ex-strip" style="margin-top:22px"><span class="lbl">Day 1</span> Cognition: <b>actions carry decisions</b>. Agents working apart make choices that clash: the Flappy Bird problem.</div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 06 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Check in code</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 2 · TODO 3</div>
+    <h2>Finding a clash is a few <em>ifs</em></h2>
+    <div class="code" style="font-size:19px;padding:20px 26px"><span class="k">def</span> find_clashes(venue, budget, poster):
+    problems = []
+    <span class="k">if not</span> same(venue.date, poster.date): problems.append("date: ...")
+    <span class="k">if not</span> same(venue.room, poster.room): problems.append("room: ...")
+    <span class="k">if</span> venue.capacity &lt; budget.people:  problems.append("size: ...")
+    <span class="k">if</span> len(poster.text.split()) &gt; 60:   problems.append("poster: ...")
+    <span class="k">return</span> problems</div>
+    <div class="takeaway"><span class="lbl">Rule</span><span>Checks in code are <b>free, fast</b> and never wrong about what they test. Use a model only where code cannot judge.</span></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 07 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>The shared brief</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 3 · TODO 4</div>
+    <h2>Decide <em>once</em>, before anyone works</h2>
+    <div class="code" style="font-size:21px;padding:20px 26px"><span class="k">class</span> Brief(BaseModel):
+    date: str          <span class="c"># in December, not on a weekend</span>
+    people: int
+    budget_rs: int
+    theme: str
+
+planner = llm.with_structured_output(Brief)    <span class="c"># one call: the decisions everyone follows</span></div>
+    <div class="takeaway"><span class="lbl">Day 1</span><span>Cognition's principle 1: <b>share context</b>. Every agent gets the brief in its request.</span></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 08 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>The workflow</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 3 · TODO 5</div>
+    <h2><em>Parallel</em>, then wait</h2>
+    <svg class="diagram" viewBox="0 0 1760 300" style="margin-top:26px">
+      <rect class="box" x="0" y="110" width="180" height="80"/><text class="tx-l" x="90" y="160" style="font-size:26px">START</text>
+      <rect class="box-acc" x="280" y="110" width="220" height="80"/><text class="tx-l" x="390" y="160" style="font-size:26px">brief</text>
+      <rect class="box-soft" x="620" y="10" width="260" height="80"/><text class="tx-l" x="750" y="60" style="font-size:26px">venue</text>
+      <rect class="box-soft" x="620" y="210" width="260" height="80"/><text class="tx-l" x="750" y="260" style="font-size:26px">budget</text>
+      <rect class="box" x="1000" y="110" width="240" height="80"/><text class="tx-l" x="1120" y="160" style="font-size:26px">poster</text>
+      <rect class="box" x="1340" y="110" width="200" height="80"/><text class="tx-l" x="1440" y="160" style="font-size:26px">check</text>
+      <rect class="box" x="1620" y="110" width="140" height="80"/><text class="tx-l" x="1690" y="160" style="font-size:26px">END</text>
+      <path class="line" d="M180 150 L280 150" marker-end="url(#arrow)"/>
+      <path class="line" d="M500 140 L620 60" marker-end="url(#arrow)"/><path class="line" d="M500 160 L620 250" marker-end="url(#arrow)"/>
+      <path class="line" d="M880 50 L1000 140" marker-end="url(#arrow)"/><path class="line" d="M880 250 L1000 160" marker-end="url(#arrow)"/>
+      <path class="line" d="M1240 150 L1340 150" marker-end="url(#arrow)"/><path class="line" d="M1540 150 L1620 150" marker-end="url(#arrow)"/>
+      <text class="tx-s" x="560" y="150" style="font-size:22px">parallel</text><text class="tx-s" x="1120" y="92" style="font-size:22px">waits for both</text>
+    </svg>
+    <div class="code" style="font-size:20px;padding:20px 26px">builder.add_edge("brief", "venue");  builder.add_edge("brief", "budget")   <span class="c"># both start together</span>
+builder.add_edge(["venue", "budget"], "poster")                           <span class="c"># waits for BOTH</span></div>
+    <p class="caption">The poster needs the <b>room</b>, so it waits. The budget does not, so it runs beside the venue.</p>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 09 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>It agrees</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 3 · CHECK 2</div>
+    <h2>Same agents, <em>same decisions</em></h2>
+    <div class="cards cols-3" style="margin-top:26px">
+      <div class="card "><div class="k">Not smarter</div><h3>The same agents</h3><p>Same prompts, same tools. Only the request changed: it now holds the brief.</p></div>
+      <div class="card hot"><div class="k">problems: []</div><h3>They agree</h3><p>Date, room and size match, because they all came from one brief.</p></div>
+      <div class="card "><div class="k">Checkable</div><h3>Because objects</h3><p>Every reply has fields, so the check is plain Python.</p></div>
+    </div>
+    <div class="takeaway"><span class="lbl">Lesson</span><span>Most clashes in a team come from <b>missing shared context</b>, not from weak agents.</span></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 10 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Measure</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 4 · TODO 6</div>
+    <h2>Parallel saves <em>time</em>, not tokens</h2>
+    <table class="tbl"><tr><th>Design</th><th>Model calls</th><th>Tokens</th><th class="acc">Seconds</th></tr><tr><td><b>parallel</b></td><td>__</td><td>__</td><td>__</td></tr><tr><td><b>sequential</b></td><td>__</td><td>__</td><td>__</td></tr></table>
+    <table class="tbl"><tr><th>You want</th><th class="acc">What helps</th></tr><tr><td>less <b>time</b></td><td>parallel steps where the parts are independent</td></tr><tr><td>fewer <b>clashes</b></td><td>a shared brief, structured replies, a check in code</td></tr><tr><td>fewer <b>tokens</b></td><td>fewer agents (Day 1), smaller contexts (Week 3)</td></tr></table>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 11 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Classwork 1</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Classwork 1 · build it yourself · about 10 minutes</div>
+    <h2>Add a <em>food</em> agent</h2>
+    <div style="margin-top:14px"><div class="num-row" style="padding:14px 0"><div class="n" style="font-size:36px;width:56px">1</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:30px"><code>FoodPlan</code> (<code>menu</code>, <code>cost_rs</code>) and <code>food_agent</code> with <code>canteen_price</code>.</div></div><div class="num-row" style="padding:14px 0"><div class="n" style="font-size:36px;width:56px">2</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:30px"><code>FestState2</code> with a <code>food</code> field, and a <code>plan_food</code> node that gets the brief.</div></div><div class="num-row" style="padding:14px 0"><div class="n" style="font-size:36px;width:56px">3</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:30px"><code>fest2</code>: food runs <b>in parallel</b> with venue and budget; <code>check2</code> tests budget + food against the brief.</div></div><div class="num-row" style="padding:14px 0"><div class="n" style="font-size:36px;width:56px">4</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:30px">Run it; print the food plan and the problems.</div></div></div>
+    <div class="takeaway"><span class="lbl">Notice</span><span>each agent can be fine alone and still go <b>over budget together</b>. Finished early? Split the money in the brief.</span></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 12 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Classwork 2</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Classwork 2 · build it yourself · about 10 minutes</div>
+    <h2>A <em>repair</em> loop</h2>
+    <div style="margin-top:14px"><div class="num-row" style="padding:14px 0"><div class="n" style="font-size:36px;width:56px">1</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:30px"><code>FixState</code> with a <code>rounds</code> counter.</div></div><div class="num-row" style="padding:14px 0"><div class="n" style="font-size:36px;width:56px">2</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:30px"><code>rewrite_poster</code>: the poster request plus <i>"Fix these problems: …"</i>, and <code>rounds + 1</code>.</div></div><div class="num-row" style="padding:14px 0"><div class="n" style="font-size:36px;width:56px">3</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:30px"><code>after_check</code>: <code>"rewrite"</code> if there are problems and rounds &lt; 2, else <code>END</code>.</div></div><div class="num-row" style="padding:14px 0"><div class="n" style="font-size:36px;width:56px">4</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:30px"><code>fest_fix</code>: a conditional edge out of <code>check</code>, and <code>rewrite</code> back to <code>check</code>. Ask for a 120-word poster.</div></div></div>
+    <div class="takeaway"><span class="lbl">Done when</span><span>1 round, then <code>problems: []</code> and a poster of at most 60 words. That is Week 2's evaluator-optimizer, with agents.</span></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 13 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Wrap-up</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">How it fits together</div>
+    <h2>Share the <em>decisions</em>, check the <em>fields</em></h2>
+    <div class="cards cols-4" style="margin-top:26px">
+      <div class="card "><div class="k">Workflow</div><h3>Code fixes the order</h3><p>Agents as steps of a graph.</p></div>
+      <div class="card hot"><div class="k">Structured</div><h3>Objects, not paragraphs</h3><p><code>response_format=ToolStrategy(...)</code>.</p></div>
+      <div class="card "><div class="k">Brief</div><h3>Decide once</h3><p>Every agent follows the same decisions.</p></div>
+      <div class="card "><div class="k">Parallel</div><h3>Where independent</h3><p>Saves time, not tokens.</p></div>
+    </div>
+    <div class="ex-strip" style="margin-top:22px"><span class="lbl">Next class</span> <b>The project</b>: a team for a task that really splits, measured against one agent with an eval set</div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+</div><!-- /deck-stage -->
+</div><!-- /deck-viewport -->
+
+<div class="deck-controls">
+  <button id="btn-prev" aria-label="Previous">&larr;</button>
+  <span id="counter">01 / 13</span>
+  <button id="btn-next" aria-label="Next">&rarr;</button>
+  <button id="btn-theme">Theme (T)</button>
+  <button id="btn-notes">Questions (Q)</button>
+  <button id="btn-full">Full (F)</button>
+</div>
+<div class="notes-panel" id="notes-panel"></div>
+
+<script src="../assets/js/deck.js"></script>
+</body>
+</html>

@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en" data-week="4">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 4 · Day 4: A team that earns its cost (sticky wall)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Patrick+Hand&family=Caveat:wght@500;700&family=Architects+Daughter&family=Permanent+Marker&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/deck.css">
+<link rel="stylesheet" href="../assets/css/sketch.css">
+<link rel="stylesheet" href="../assets/css/themes.css">
+<style>h2 + .code, h2 + div > .code { margin-top: 30px; }  /* air between a heading and a code block */
+#notes-panel, #btn-notes { display: none !important; }  /* the Q&A notes live in the presenter deck only */</style>
+</head>
+<body>
+
+<!-- shared arrowheads for every diagram -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker>
+    <marker id="arrow-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent-line)"/></marker>
+    <!-- makes lines and boxes look hand-drawn -->
+    <filter id="rough" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="7" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="4" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+</svg>
+
+<div class="progress"></div>
+<div class="deck-viewport">
+<div class="deck-stage">
+
+<!-- ============ 01 ============ -->
+<section class="slide grid-bg title-slide">
+  <div class="meta-left"><span class="dot"></span>Week 4 · Day 4</div>
+  <div class="title-meta-right">90 min · You build</div>
+  <div class="geo"><svg class="doodle" viewBox="0 0 420 440" aria-hidden="true"><g filter="url(#rough)">
+  <rect class="fill-y" x="40" y="250" width="80" height="130" rx="8"/><rect class="ink" x="40" y="250" width="80" height="130" rx="8"/>
+  <rect class="fill-b" x="170" y="170" width="80" height="210" rx="8"/><rect class="ink" x="170" y="170" width="80" height="210" rx="8"/>
+  <rect class="fill-g" x="300" y="90" width="80" height="290" rx="8"/><rect class="ink" x="300" y="90" width="80" height="290" rx="8"/>
+  <path class="ink" d="M20 390 L400 390"/><path class="ink" d="M60 210 L200 120 L330 40" style="stroke-dasharray:4 14"/>
+  <path class="ink" d="M312 32 L334 38 L326 60"/>
+</g><text x="210" y="434" style="font-size:34px;text-anchor:middle" transform="rotate(-3 210 434)">prove it!</text></svg></div>
+  <div class="pad">
+    <div class="eyebrow">Advanced Generative AI</div>
+    <h1>A team that<br><em>earns its cost</em></h1>
+    <p class="lede">Week 4, Day 4: the project. An eval set first, a baseline, a team, the same table, and a decision that follows from the numbers.</p>
+  </div>
+  <div class="side-block"><div class="label">Today</div><p>A worked example.<br>Read once.<br>Your project.</p></div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 02 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>The grade</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">What the project is graded on</div>
+    <h2>The decision must follow the <em>numbers</em></h2>
+    <div class="cards cols-3" style="margin-top:26px">
+      <div class="card "><div class="k">Not graded</div><h3>Whether the team wins</h3><p>"One agent was better, here is the table" is a full-marks answer.</p></div>
+      <div class="card hot"><div class="k">Graded</div><h3>Whether the decision fits</h3><p>Your memo says what you would ship, and the table backs it.</p></div>
+      <div class="card "><div class="k">Day 1</div><h3>Start with one</h3><p>Split only for a reason you can measure.</p></div>
+    </div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 03 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>The rules</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 1 · six steps</div>
+    <h2>Eval set <em>before</em> the team</h2>
+    <table class="tbl"><tr><th>Step</th><th class="acc">What you do</th></tr><tr><td>1. Reason</td><td>too many tools · separate contexts · parallel parts · separate owners</td></tr><tr><td>2. Eval set</td><td>at least <b>5 questions</b> with the words a right answer must contain, <b>before</b> you build</td></tr><tr><td>3. Baseline</td><td>one agent with all the tools</td></tr><tr><td>4. Team</td><td>the pattern your reason points to</td></tr><tr><td>5. Measure</td><td>passed · calls · tokens · seconds · <b>biggest single call</b></td></tr><tr><td>6. Memo</td><td>5 sentences, with your numbers</td></tr></table>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 04 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Biggest call</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 1 · a new column</div>
+    <h2>Total cost, or the <em>biggest</em> call?</h2>
+    <div class="cards cols-2" style="margin-top:26px">
+      <div class="card "><div class="k">Total</div><h3>What you pay</h3><p>All the tokens of all the calls of one question.</p></div>
+      <div class="card hot"><div class="k">Biggest call</div><h3>What one call must hold</h3><p>On the free Groq plan, one call can never read more than about 8,000 tokens. Long contexts are also less reliable (Week 3).</p></div>
+    </div>
+    <div class="takeaway"><span class="lbl">Teams</span><span>can keep <b>every</b> call small even when their total is bigger.</span></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 05 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Worked example</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 2 · an elective advisor</div>
+    <h2>Four long <em>handbook</em> pages</h2>
+    <table class="tbl"><tr><th>Elective</th><th>Needs</th><th>Exam</th><th class="acc">Extra fee</th></tr><tr><td>Applied AI</td><td>Python</td><td>18 January</td><td>Rs 2000</td></tr><tr><td>Cloud Computing</td><td>Networks, Python</td><td>12 January</td><td>Rs 2500</td></tr><tr><td>Cyber Security</td><td>Networks</td><td>15 January</td><td>Rs 1800</td></tr><tr><td>Data Visualisation</td><td>nothing</td><td>none (demo day)</td><td>Rs 0</td></tr></table>
+    <div class="takeaway"><span class="lbl">Reason to split</span><span><b>separate contexts</b>: each page is long, most questions need several, and the readers are independent.</span></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 06 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Eval set and baseline</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 2 · TODO 1 and TODO 2</div>
+    <h2>Six questions, <em>then</em> one agent</h2>
+    <div class="code" style="font-size:18px;padding:20px 26px">TESTS = [("Which elective has no written exam?", ["Data Visualisation"]),
+         ("I have not taken Networks. Which electives can I still choose?", ["Applied AI", "Data Visualisation"]),
+         ("What do Cloud Computing and Cyber Security cost together in extra fees?", ["4300"]), ...]
+
+single = create_agent(llm, tools=[list_electives, read_elective, calculator], ...)
+single_total = evaluate("single", answer_single)       <span class="c"># passed, calls, tokens, seconds, biggest</span></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 07 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>The team</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 3 · TODO 3 and TODO 4</div>
+    <h2>Plan, read in <em>parallel</em>, write</h2>
+    <svg class="diagram" viewBox="0 0 1760 300" style="margin-top:24px">
+      <rect class="box" x="0" y="110" width="170" height="80"/><text class="tx-l" x="85" y="160" style="font-size:26px">START</text>
+      <rect class="box-acc" x="260" y="110" width="200" height="80"/><text class="tx-l" x="360" y="160" style="font-size:26px">plan</text>
+      <rect class="box-soft" x="600" y="0" width="420" height="70"/><text class="tx-l" x="810" y="45" style="font-size:24px">read: Applied AI</text>
+      <rect class="box-soft" x="600" y="115" width="420" height="70"/><text class="tx-l" x="810" y="160" style="font-size:24px">read: Cloud Computing</text>
+      <rect class="box-soft" x="600" y="230" width="420" height="70"/><text class="tx-l" x="810" y="275" style="font-size:24px">read: …</text>
+      <rect class="box" x="1160" y="110" width="220" height="80"/><text class="tx-l" x="1270" y="160" style="font-size:26px">write</text>
+      <rect class="box" x="1500" y="110" width="160" height="80"/><text class="tx-l" x="1580" y="160" style="font-size:26px">END</text>
+      <path class="line" d="M170 150 L260 150" marker-end="url(#arrow)"/>
+      <path class="line" d="M460 140 L600 35" marker-end="url(#arrow)"/><path class="line" d="M460 150 L600 150" marker-end="url(#arrow)"/><path class="line" d="M460 160 L600 265" marker-end="url(#arrow)"/>
+      <path class="line" d="M1020 35 L1160 140" marker-end="url(#arrow)"/><path class="line" d="M1020 150 L1160 150" marker-end="url(#arrow)"/><path class="line" d="M1020 265 L1160 160" marker-end="url(#arrow)"/>
+      <path class="line" d="M1380 150 L1500 150" marker-end="url(#arrow)"/>
+      <text class="tx-s" x="530" y="188" style="font-size:22px">Send</text><text class="tx-s" x="1090" y="188" style="font-size:22px">facts</text>
+    </svg>
+    <div class="cards cols-3" style="margin-top:26px">
+      <div class="card "><div class="k">plan</div><h3>Which pages?</h3><p>A structured <code>ReadPlan</code>.</p></div>
+      <div class="card hot"><div class="k">read</div><h3>One page each</h3><p>Returns <code>ElectiveFacts</code>, not the page.</p></div>
+      <div class="card "><div class="k">write</div><h3>Facts only</h3><p>A few short fields per elective.</p></div>
+    </div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 08 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Read once</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 4 · TODO 5</div>
+    <h2>Read once, <em>answer many</em></h2>
+    <div class="code" style="font-size:20px;padding:20px 26px">FACTS_CACHE = {}
+
+<span class="k">def</span> read_cached(state):
+    name = state["elective"]
+    <span class="k">if</span> name <span class="k">not in</span> FACTS_CACHE:                                <span class="c"># first time only</span>
+        FACTS_CACHE[name] = reader.invoke("Extract the facts ..." + ELECTIVES[name])
+    <span class="k">return</span> {"facts": [FACTS_CACHE[name]]}</div>
+    <div class="takeaway"><span class="lbl">Week 3</span><span>Write it outside the window, select it back in. A handbook does not change between questions.</span></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 09 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>The table</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 4 · your numbers</div>
+    <h2>Three designs, <em>one</em> table</h2>
+    <table class="tbl"><tr><th>Design</th><th>Passed</th><th>Calls</th><th>Tokens</th><th>Seconds</th><th class="acc">Biggest call</th></tr><tr><td><b>single</b></td><td>__ / 6</td><td>__</td><td>__</td><td>__</td><td>__</td></tr><tr><td><b>team</b></td><td>__ / 6</td><td>__</td><td>__</td><td>__</td><td>__</td></tr><tr><td><b>cached team</b></td><td>__ / 6</td><td>__</td><td>__</td><td>__</td><td>__</td></tr></table>
+    <div class="cards cols-2" style="margin-top:26px">
+      <div class="card hot"><div class="k">The win</div><h3>Reading cost disappears</h3><p>After the first questions, most cost only a plan and a short answer.</p></div>
+      <div class="card "><div class="k">The price</div><h3>Only what the fields hold</h3><p>"Who teaches Cyber Security?" The facts have no teacher field. The single agent can answer.</p></div>
+    </div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 10 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>The memo</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 5 · five sentences</div>
+    <h2>Write the <em>decision</em></h2>
+    <table class="tbl"><tr><th>Sentence</th><th class="acc">Example</th></tr><tr><td>Task</td><td>an advisor that compares four elective handbooks</td></tr><tr><td>Reason to split</td><td>separate contexts: long pages, questions need several</td></tr><tr><td>Numbers</td><td>single __/6, __ tokens · team __/6 · cached __/6</td></tr><tr><td>Decision</td><td>I would ship the ______, because ______</td></tr><tr><td>What would change it</td><td>questions outside the facts → ______</td></tr></table>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 11 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Your project</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 6 · alone or in pairs</div>
+    <h2>Pick a task that <em>really</em> splits</h2>
+    <div class="cards cols-3" style="margin-top:26px">
+      <div class="card "><div class="k">Parallel parts</div><h3>Hostel meal planner</h3><p>Nutrition, budget and a shopping list for 30 students, with a shared brief.</p></div>
+      <div class="card hot"><div class="k">Fixed order</div><h3>Helpdesk</h3><p>Identity check first, then billing or support that talk to the customer.</p></div>
+      <div class="card "><div class="k">Instructions</div><h3>Writing helper</h3><p>CV, cover letter, thank-you and complaint rules: skills against one long prompt.</p></div>
+    </div>
+    <div class="ex-strip" style="margin-top:22px"><span class="lbl">More</span> a course timetable checker with long rules pages (separate contexts) · your Week 1 agent with 15+ tools (too many tools)</div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 12 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Wrap-up</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Week 4 in one slide</div>
+    <h2>Start with one, split with <em>numbers</em></h2>
+    <div class="cards cols-4" style="margin-top:26px">
+      <div class="card "><div class="k">Day 1</div><h3>When not to</h3><p>Supervisor, contracts, and the cost.</p></div>
+      <div class="card "><div class="k">Day 2</div><h3>Handoffs, skills</h3><p>Who talks to the user; order by code.</p></div>
+      <div class="card "><div class="k">Day 3</div><h3>Workflows</h3><p>Parallel, structured, a shared brief.</p></div>
+      <div class="card hot"><div class="k">Day 4</div><h3>Measure</h3><p>Eval set first; the decision follows.</p></div>
+    </div>
+    <div class="ex-strip" style="margin-top:22px"><span class="lbl">Next week</span> <b>Production agents</b>: evaluation at scale, observability, reliability, safety and humans in the loop</div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+</div><!-- /deck-stage -->
+</div><!-- /deck-viewport -->
+
+<div class="deck-controls">
+  <button id="btn-prev" aria-label="Previous">&larr;</button>
+  <span id="counter">01 / 12</span>
+  <button id="btn-next" aria-label="Next">&rarr;</button>
+  <button id="btn-theme">Theme (T)</button>
+  <button id="btn-notes">Questions (Q)</button>
+  <button id="btn-full">Full (F)</button>
+</div>
+<div class="notes-panel" id="notes-panel"></div>
+
+<script src="../assets/js/deck.js"></script>
+</body>
+</html>

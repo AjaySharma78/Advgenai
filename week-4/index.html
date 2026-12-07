@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en" data-week="4">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 4 · Multi-agent · Advgenai</title>
+<meta name="description" content="Week 4: multi-agent systems. Four days: when not to and the supervisor, handoffs, teams in a LangGraph workflow, and a project measured against one agent.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Patrick+Hand&family=Caveat:wght@500;700&family=Architects+Daughter&family=Gloria+Hallelujah&family=Permanent+Marker&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="stylesheet" href="../assets/css/themes.css">
+<script>try{if(localStorage.getItem("deck-theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
+</head>
+<body>
+<!-- makes the doodles' lines look hand-drawn -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <filter id="rough" x="-5%" y="-5%" width="110%" height="110%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="7" result="noise"/>
+    <feDisplacementMap in="SourceGraphic" in2="noise" scale="4" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</defs></svg>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="../index.html"><span class="dot"></span>Advgenai</a>
+    <nav class="weeks-nav" aria-label="Weeks"><span class="label">week</span><a class="wpill" data-week="1" href="../week-1/index.html" title="Week 1 · Agent foundations">1</a><a class="wpill" data-week="2" href="../week-2/index.html" title="Week 2 · Design patterns">2</a><a class="wpill" data-week="3" href="../week-3/index.html" title="Week 3 · Context &amp; memory">3</a><a class="wpill cur" data-week="4" href="../week-4/index.html" title="Week 4 · Multi-agent">4</a><span class="wpill off" data-week="5" aria-disabled="true" title="Week 5 · Production agents (coming soon)">5</span><span class="wpill off" data-week="6" aria-disabled="true" title="Week 6 · Voice agents (coming soon)">6</span></nav>
+    <button class="theme" id="theme" type="button" aria-label="Switch between paper and chalkboard">☾ chalkboard</button>
+  </header>
+
+  <a class="back" href="../index.html">← all weeks</a>
+  <section class="hero small">
+    <div>
+      <p class="note">week 4 · four days · theme: the sticky wall</p>
+      <h1><mark>Multi</mark>-agent</h1>
+      <p class="lede">When one agent is not enough, and the many times it is. Day 1 starts with when <i>not</i> to: you build the same helper as one agent and as a supervisor with specialists, and decide with your numbers. Then agents that hand the conversation to each other, teams inside a LangGraph workflow, and on Day 4 a project measured against one agent.</p>
+      <div class="stats">
+        <span class="stat"><b>4</b> days</span>
+        <span class="stat"><b>6</b> hours</span>
+        <span class="stat">LangChain · LangGraph · Groq</span>
+      </div>
+    </div>
+    <svg class="doodle" viewBox="0 0 420 440" aria-hidden="true"><g filter="url(#rough)"><path class="ink" d="M180 157 L114 284"/><path class="ink" d="M240 157 L306 284"/><path class="ink" d="M142 336 L278 336"/><line class="ink" x1="210" y1="36" x2="210" y2="14"/><circle class="fill-r" cx="210" cy="10" r="10"/><circle class="fill-y" cx="210" cy="100" r="64"/><circle class="ink" cx="210" cy="100" r="64"/><circle class="dot" cx="188" cy="92" r="9"/><circle class="dot" cx="232" cy="92" r="9"/><path class="ink" d="M184 122 Q210 146 236 122"/><circle class="fill-b" cx="90" cy="336" r="52"/><circle class="ink" cx="90" cy="336" r="52"/><circle class="dot" cx="72" cy="328" r="7"/><circle class="dot" cx="108" cy="328" r="7"/><path class="ink" d="M70 352 Q90 368 110 352" style="stroke-width:4"/><circle class="fill-g" cx="330" cy="336" r="52"/><circle class="ink" cx="330" cy="336" r="52"/><circle class="dot" cx="312" cy="328" r="7"/><circle class="dot" cx="348" cy="328" r="7"/><path class="ink" d="M310 352 Q330 368 350 352" style="stroke-width:4"/><ellipse class="fill-p" cx="210" cy="250" rx="42" ry="26"/><ellipse class="ink" cx="210" cy="250" rx="42" ry="26" style="stroke-width:4"/><path class="ink" d="M196 272 L188 290 L214 276" style="stroke-width:4"/><circle class="dot" cx="190" cy="250" r="4.5"/><circle class="dot" cx="210" cy="250" r="4.5"/><circle class="dot" cx="230" cy="250" r="4.5"/></g><text x="210" y="434" style="font-size:34px;text-anchor:middle" transform="rotate(-3 210 434)">teamwork!</text></svg>
+  </section>
+
+  <h2 class="section"><span>Pick a day</span></h2>
+  <div class="days">
+    <article class="day ready">
+      <div class="num"><small>Day</small><b>1</b><span class="mode">code</span></div>
+      <div>
+        <h3>One agent or a team? When not to, and the supervisor</h3>
+        <p class="blurb">What a multi-agent system is, what it costs, and what goes wrong. Build a campus helper twice, as one agent with six tools and as a supervisor with three specialists, ask both the same four questions, and decide with your own numbers. Then write the contract between a supervisor and its specialists.</p>
+        <ul class="leave"><li>Say when a team of agents is worth it, and when one agent is enough</li><li>Build a supervisor whose tools are specialist agents, and measure it against one agent</li><li>Write a contract: what the request must contain, what comes back, and <code>MISSING:</code> when stuck</li></ul>
+        <div class="meta"><span>90 min</span><span>deck + notebook</span></div>
+      </div>
+      <div class="actions">
+        <a class="btn deck" href="class-1.html">Open deck →</a>
+        <a class="btn colab" href="https://colab.research.google.com/github/AjaySharma78/Advgenai/blob/main/week-4/class-1.ipynb" data-colab="week-4/class-1.ipynb" target="_blank" rel="noopener">▶ Open in Colab</a>
+      </div>
+    </article>
+    <article class="day ready">
+      <div class="num"><small>Day</small><b>2</b><span class="mode">code</span></div>
+      <div>
+        <h3>Handoffs and skills</h3>
+        <p class="blurb">Yesterday's specialists always reported back. With a handoff, an agent passes the whole conversation to another, which then talks to the student directly: a front desk that checks your card and sends you to the library, which sends you to accounts. Then skills: one agent that loads new instructions only when a question needs them.</p>
+        <ul class="leave"><li>Hand a conversation between desks with tools that return a <code>Command</code>, and a hook that swaps the prompt and tools</li><li>Enforce steps in a fixed order, and connect separate agents in a LangGraph graph</li><li>Load skills on demand, and choose between one agent, skills, a supervisor and handoffs</li></ul>
+        <div class="meta"><span>90 min</span><span>deck + notebook</span></div>
+      </div>
+      <div class="actions">
+        <a class="btn deck" href="class-2.html">Open deck →</a>
+        <a class="btn colab" href="https://colab.research.google.com/github/AjaySharma78/Advgenai/blob/main/week-4/class-2.ipynb" data-colab="week-4/class-2.ipynb" target="_blank" rel="noopener">▶ Open in Colab</a>
+      </div>
+    </article>
+    <article class="day ready">
+      <div class="num"><small>Day</small><b>3</b><span class="mode">code</span></div>
+      <div>
+        <h3>Teams in a workflow</h3>
+        <p class="blurb">Agents become steps of a LangGraph graph that plans the Himal College Tech Fest. Three agents that work apart invent different dates and rooms; a shared brief makes them agree. Venue and budget run in parallel, the poster waits for the room, and a check in plain Python reads every reply.</p>
+        <ul class="leave"><li>Make an agent reply with an object: <code>response_format=ToolStrategy(...)</code></li><li>Run agents in parallel where the parts are independent, and wait where one needs another</li><li>Stop clashes with a shared brief and a check in code, then add a repair loop</li></ul>
+        <div class="meta"><span>90 min</span><span>deck + notebook</span></div>
+      </div>
+      <div class="actions">
+        <a class="btn deck" href="class-3.html">Open deck →</a>
+        <a class="btn colab" href="https://colab.research.google.com/github/AjaySharma78/Advgenai/blob/main/week-4/class-3.ipynb" data-colab="week-4/class-3.ipynb" target="_blank" rel="noopener">▶ Open in Colab</a>
+      </div>
+    </article>
+    <article class="day ready">
+      <div class="num"><small>Day</small><b>4</b><span class="mode">build</span></div>
+      <div>
+        <h3>The project: a team that earns its cost</h3>
+        <p class="blurb">A worked example first: an elective advisor that reads four long handbook pages, as one agent and as a team of parallel readers, on the same eval set. Then a cheaper team that reads once and answers many. Then your own project, with a decision memo backed by your numbers.</p>
+        <ul class="leave"><li>Write the eval set before the team, and measure passed, calls, tokens, seconds and the biggest call</li><li>Build a planner, parallel readers and a writer, and cache what does not change</li><li>Build your own team and baseline, and write a decision memo</li></ul>
+        <div class="meta"><span>90 min</span><span>deck + notebook</span></div>
+      </div>
+      <div class="actions">
+        <a class="btn deck" href="class-4.html">Open deck →</a>
+        <a class="btn colab" href="https://colab.research.google.com/github/AjaySharma78/Advgenai/blob/main/week-4/class-4.ipynb" data-colab="week-4/class-4.ipynb" target="_blank" rel="noopener">▶ Open in Colab</a>
+      </div>
+    </article>
+    <article class="day ready">
+      <div class="num"><small>Week</small><b>HW</b><span class="mode">practice</span></div>
+      <div>
+        <h3>Assignment: make your team better</h3>
+        <p class="blurb">Five short tasks, one for each idea of the week: test a specialist against its contract, stop handoff ping-pong with a counter, make a structured reply retry with a validator, build an LLM judge that catches what keywords miss, and write the decision memo for your project.</p>
+        <ul class="leave"><li>Test a contract on complete and incomplete requests</li><li>Limit handoffs in the state, and validate a reply inside its class</li><li>Grade answers with a judge, and decide with your numbers</li></ul>
+        <div class="meta"><span>60 min</span><span>notebook</span></div>
+      </div>
+      <div class="actions">
+        <a class="btn colab" href="https://colab.research.google.com/github/AjaySharma78/Advgenai/blob/main/week-4/assignment.ipynb" data-colab="week-4/assignment.ipynb" target="_blank" rel="noopener">▶ Open in Colab</a>
+      </div>
+    </article>
+  </div>
+
+  <h2 class="section"><span>What we build, day by day</span></h2>
+  <div class="recap">
+    <section class="rc">
+      <h3><small>Day 1</small>When not to, and the supervisor</h3>
+      <dl>
+        <dt>What we build</dt><dd>A campus helper as one agent with six tools, the same helper as a supervisor with three specialists (then four), and a team whose broken contract you fix.</dd>
+        <dt>Blocks used</dt><dd><code>create_agent</code>, a specialist agent wrapped in <code>@tool</code>, <code>ToolCallLimitMiddleware</code>, a callback that counts model calls and tokens.</dd>
+        <dt>What you learn</dt><dd>The five multi-agent patterns, what a team costs (Anthropic) and what goes wrong (Cognition), the four reasons to split, and contracts: input, output, failure.</dd>
+      </dl>
+    </section>
+    <section class="rc">
+      <h3><small>Day 2</small>Handoffs and skills</h3>
+      <dl>
+        <dt>What we build</dt><dd>A college agent with three desks that hand students to each other (then four), the same handoff between two separate agents in a graph, and a helper that loads skills on demand.</dd>
+        <dt>Blocks used</dt><dd>A state class with <code>AgentState</code>, tools that return <code>Command</code> with a <code>ToolMessage</code>, <code>ToolRuntime</code>, <code>@wrap_model_call</code> with <code>request.override</code>, <code>StateGraph</code> with <code>Command.PARENT</code>, a <code>load_skill</code> tool.</dd>
+        <dt>What you learn</dt><dd>Who talks to the student, sequential constraints enforced by code, hook or graph, skills as select for instructions, and how to choose between four patterns.</dd>
+      </dl>
+    </section>
+    <section class="rc">
+      <h3><small>Day 3</small>Teams in a workflow</h3>
+      <dl>
+        <dt>What we build</dt><dd>Three Tech Fest agents that clash without a brief, the same agents in a workflow that agrees, a fourth agent in parallel, and a repair loop.</dd>
+        <dt>Blocks used</dt><dd><code>response_format=ToolStrategy(...)</code> with pydantic classes, <code>with_structured_output</code>, <code>StateGraph</code> with parallel edges and <code>add_edge([...], ...)</code>, a check in plain Python, a conditional edge back.</dd>
+        <dt>What you learn</dt><dd>Structured replies, why agents clash and how a shared brief stops it, and that parallel work saves time, not tokens.</dd>
+      </dl>
+    </section>
+    <section class="rc">
+      <h3><small>Day 4</small>The project</h3>
+      <dl>
+        <dt>What we build</dt><dd>An elective advisor as one agent, as a team of parallel readers, and as a team that reads once and answers many; then your own team and its baseline.</dd>
+        <dt>Blocks used</dt><dd>An eval set and a scorer, <code>Send</code> for parallel readers, a reducer, structured facts, a cache, and everything from Days 1 to 3.</dd>
+        <dt>What you learn</dt><dd>How to decide with numbers: passed, calls, tokens, seconds and the biggest single call, and what a team's contracts leave out.</dd>
+      </dl>
+    </section>
+  </div>
+
+  <div class="cols">
+    <section class="box green">
+      <h3>By the end of the week you have</h3>
+      <ul class="tick">
+        <li>A clear rule for <b>when not to</b> build a team, and the numbers to back it</li>
+        <li>A <b>supervisor</b> with specialist agents, and agents that <b>hand off</b> the conversation</li>
+        <li><b>Contracts</b> between agents: what goes in, what comes back, what happens when it fails</li>
+        <li>A project that is <b>measured against one agent</b>: right answers, tokens and time</li>
+      </ul>
+    </section>
+    <section class="box blue">
+      <h3>Before you start</h3>
+      <ol>
+        <li><b>Groq</b> (<b>console.groq.com</b> → API Keys) as <code>GROQ_API_KEY</code>. Day 1 needs no other key and no GPU: the tools use small built-in data.</li>
+        <li>In Colab, click the 🔑 <b>Secrets</b> icon, add the key with the name above, and switch <b>Notebook access</b> on.</li>
+        <li>Speed limits: a team of agents spends tokens fast, and Groq allows about 8,000 tokens a minute and 200,000 a day per model. The notebooks wait and try again by themselves (<code>max_retries=10</code>), so a cell may pause. If a cell still ends with <code>RateLimitError</code>, wait a minute and run it again.</li>
+        <li>Open the deck to follow along (arrow keys, <code>F</code> fullscreen, <code>T</code> chalkboard), and run the notebook in Colab from top to bottom.</li>
+      </ol>
+    </section>
+  </div>
+
+  <nav class="wnav" aria-label="Week navigation">
+    <a class="btn plain" href="../week-3/index.html">← week 3</a>
+    <span class="btn plain off" aria-disabled="true">Next: week 5 · Production agents →</span>
+  </nav>
+  <p class="foot">Days 1 to 4 and the assignment are open ✎</p>
+</div>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

@@ -28,7 +28,16 @@ Advgenai/
 │   ├── assignment.ipynb  the weekly homework: five short tasks
 │   ├── course_notes.md   the documents that Day 3 and Day 4 search (RAG); the notebooks download it from GitHub
 │   └── class-1 … class-4 _solution.ipynb and assignment_solution.ipynb   the finished notebooks (publish them after class)
-└── week-4/ … week-6/     empty for now
+├── week-4/               Multi-agent (theme: the sticky wall)
+│   ├── index.html        the 4 day rows (all four open)
+│   ├── class-1.html      the Day 1 deck: when not to, the supervisor, contracts
+│   ├── class-1.ipynb     the student notebook (TODO blanks and checks; Groq key only, no GPU)
+│   ├── class-2.html · class-2.ipynb   Day 2: handoffs and skills (deck and student notebook)
+│   ├── class-3.html · class-3.ipynb   Day 3: teams in a workflow
+│   ├── class-4.html · class-4.ipynb   Day 4: the project (worked example + your own team)
+│   ├── assignment.ipynb  the weekly homework: five short tasks
+│   └── class-1 … class-4 _solution.ipynb and assignment_solution.ipynb   the finished notebooks (publish them after class)
+└── week-5/ … week-6/     empty for now
 ```
 `assets/` is the one folder added on top of the layout you showed, so the CSS and JS are not copied into every page.
 

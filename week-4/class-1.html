@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en" data-week="4">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 4 · Day 1: One agent or a team? (sticky wall)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Patrick+Hand&family=Caveat:wght@500;700&family=Architects+Daughter&family=Permanent+Marker&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/deck.css">
+<link rel="stylesheet" href="../assets/css/sketch.css">
+<link rel="stylesheet" href="../assets/css/themes.css">
+<style>h2 + .code, h2 + div > .code { margin-top: 30px; }  /* air between a heading and a code block */
+#notes-panel, #btn-notes { display: none !important; }  /* the Q&A notes live in the presenter deck only */</style>
+</head>
+<body>
+
+<!-- shared arrowheads for every diagram -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker>
+    <marker id="arrow-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent-line)"/></marker>
+    <!-- makes lines and boxes look hand-drawn -->
+    <filter id="rough" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="7" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="4" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+</svg>
+
+<div class="progress"></div>
+<div class="deck-viewport">
+<div class="deck-stage">
+
+<!-- ============ 01 ============ -->
+<section class="slide grid-bg title-slide">
+  <div class="meta-left"><span class="dot"></span>Week 4 · Day 1</div>
+  <div class="title-meta-right">90 min · You build</div>
+  <div class="geo">
+    <svg class="doodle" viewBox="0 0 420 440" aria-hidden="true"><g filter="url(#rough)"><path class="ink" d="M180 157 L114 284"/><path class="ink" d="M240 157 L306 284"/><path class="ink" d="M142 336 L278 336"/><line class="ink" x1="210" y1="36" x2="210" y2="14"/><circle class="fill-r" cx="210" cy="10" r="10"/><circle class="fill-y" cx="210" cy="100" r="64"/><circle class="ink" cx="210" cy="100" r="64"/><circle class="dot" cx="188" cy="92" r="9"/><circle class="dot" cx="232" cy="92" r="9"/><path class="ink" d="M184 122 Q210 146 236 122"/><circle class="fill-b" cx="90" cy="336" r="52"/><circle class="ink" cx="90" cy="336" r="52"/><circle class="dot" cx="72" cy="328" r="7"/><circle class="dot" cx="108" cy="328" r="7"/><path class="ink" d="M70 352 Q90 368 110 352" style="stroke-width:4"/><circle class="fill-g" cx="330" cy="336" r="52"/><circle class="ink" cx="330" cy="336" r="52"/><circle class="dot" cx="312" cy="328" r="7"/><circle class="dot" cx="348" cy="328" r="7"/><path class="ink" d="M310 352 Q330 368 350 352" style="stroke-width:4"/><ellipse class="fill-p" cx="210" cy="250" rx="42" ry="26"/><ellipse class="ink" cx="210" cy="250" rx="42" ry="26" style="stroke-width:4"/><path class="ink" d="M196 272 L188 290 L214 276" style="stroke-width:4"/><circle class="dot" cx="190" cy="250" r="4.5"/><circle class="dot" cx="210" cy="250" r="4.5"/><circle class="dot" cx="230" cy="250" r="4.5"/></g><text x="210" y="434" style="font-size:34px;text-anchor:middle" transform="rotate(-3 210 434)">teamwork!</text></svg>
+  </div>
+  <div class="pad">
+    <div class="eyebrow">Advanced Generative AI</div>
+    <h1>One agent<br>or a <em>team</em>?</h1>
+    <p class="lede">Week 4: multi-agent systems. Start with when <i>not</i> to, then build a supervisor and measure it against one agent.</p>
+  </div>
+  <div class="side-block"><div class="label">Today</div><p>When not to.<br>The supervisor.<br>Contracts.</p></div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 02 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>The question</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Why this week starts with "when not to"</div>
+    <h2>"Should we <em>split</em> it?"</h2>
+    <div class="cards cols-3">
+      <div class="card "><div class="k">Today</div><h3>A campus helper</h3><p>Library, timetable and fees: six tools in one agent. It works.</p></div>
+      <div class="card "><div class="k">Next year</div><h3>40 tools</h3><p>Canteen, hostel, transport, exams, clubs… each owned by a different office.</p></div>
+      <div class="card hot"><div class="k">The pitch</div><h3>"A team of experts!"</h3><p>One agent per office, and a boss on top. Sounds smart. Is it?</p></div>
+    </div>
+    <div class="takeaway"><span class="lbl">Today</span><span>Build it <b>both ways</b>, ask both the <b>same four questions</b>, and decide with <b>your numbers</b>.</span></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 03 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Definition</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 1 · what it is</div>
+    <h2>Many agents, each with its <em>own</em>…</h2>
+    <div class="cards cols-3">
+      <div class="card "><div class="k">Prompt</div><h3>What it is for</h3><p>"You are the library desk." Short, about one job.</p></div>
+      <div class="card "><div class="k">Tools</div><h3>Only its job's tools</h3><p>The library agent never sees the fee calculator.</p></div>
+      <div class="card hot"><div class="k">Context</div><h3>Its own messages</h3><p>Its tool results stay with it. They do not fill anyone else's window.</p></div>
+    </div>
+    <div class="ex-strip" style="margin-top:26px"><span class="lbl">You built one</span> Week 3, Day 1: the <b>research sub-agent</b> searched in its own context, and only its short answer came back.</div>
+    <div class="takeaway"><span class="lbl">Definition</span><span>A multi-agent system = <b>several agents</b> with their own prompt, tools and context, <b>plus a way to pass work</b> between them.</span></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 04 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Five patterns</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 1 · the LangChain docs</div>
+    <h2>Five ways to pass <em>work</em></h2>
+    <table class="tbl">
+      <tr><th>Pattern</th><th>How work moves</th><th class="acc">This week</th></tr>
+      <tr><td><b>Subagents</b></td><td>a supervisor calls specialists <b>as tools</b>; every result comes back to it</td><td><b>today</b></td></tr>
+      <tr><td><b>Handoffs</b></td><td>an agent <b>passes the conversation</b> to another, which talks to the user</td><td>Day 2</td></tr>
+      <tr><td><b>Router</b></td><td>a first step sorts the question and sends it on</td><td>Week 2</td></tr>
+      <tr><td><b>Skills</b></td><td><b>one</b> agent loads extra instructions only when needed</td><td>Day 2</td></tr>
+      <tr><td><b>Custom workflow</b></td><td>your own LangGraph graph mixes fixed steps and agents</td><td>Day 3</td></tr>
+    </table>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 05 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>What it costs</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 2 · when not to · Anthropic, 2025</div>
+    <h2>A team spends <em>15x</em> the tokens</h2>
+    <svg class="diagram" viewBox="0 0 1760 300" style="margin-top:30px">
+      <text class="tx-l" x="0" y="62" style="font-size:28px;text-anchor:start">chat</text>
+      <rect class="box" x="300" y="28" width="90" height="56"/><text class="tx-l" x="440" y="66" style="font-size:28px;text-anchor:start">1x</text>
+      <text class="tx-l" x="0" y="162" style="font-size:28px;text-anchor:start">one agent</text>
+      <rect class="box-soft" x="300" y="128" width="360" height="56"/><text class="tx-l" x="710" y="166" style="font-size:28px;text-anchor:start">about 4x</text>
+      <text class="tx-l" x="0" y="262" style="font-size:28px;text-anchor:start">multi-agent</text>
+      <rect class="box-acc" x="300" y="228" width="1350" height="56"/><text class="tx-l white" x="975" y="266" style="font-size:28px;fill:#fff">about 15x</text>
+    </svg>
+    <div class="cards cols-2" style="margin-top:18px">
+      <div class="card "><div class="k">It worked</div><h3>+90% on research</h3><p>A lead agent with sub-agents beat one agent on their research test. Research splits into <b>independent</b> parts.</p></div>
+      <div class="card hot"><div class="k">But why?</div><h3>Mostly more tokens</h3><p>Token spend explained most of the gain. They say most coding tasks do not split that way.</p></div>
+    </div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 06 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>What goes wrong</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 2 · when not to · Cognition, "Don't build multi-agents"</div>
+    <h2>Two agents, two <em>styles</em></h2>
+    <div class="ex-strip" style="margin-top:22px"><span class="lbl">Example</span> "Build a Flappy Bird clone." One sub-agent draws a <b>Mario-style</b> background. Another draws a bird in a <b>different</b> style. Each did its part well.</div>
+    <div class="cards cols-2" style="margin-top:26px">
+      <div class="card "><div class="k">Principle 1</div><h3>Share context</h3><p>A sub-agent knows <b>only what it was told</b>. Not the goal, not what the others decided.</p></div>
+      <div class="card hot"><div class="k">Principle 2</div><h3>Actions carry decisions</h3><p>Every step makes small choices: style, names, units. Agents working apart make choices that <b>clash</b>.</p></div>
+    </div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 07 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>The decision</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 2 · start with one agent</div>
+    <h2>Split only for a <em>reason</em></h2>
+    <table class="tbl">
+      <tr><th>Reason to split</th><th class="acc">Example</th></tr>
+      <tr><td><b>Too many tools</b> to choose well</td><td>40 tools across HR, IT and finance</td></tr>
+      <tr><td><b>Separate contexts</b> help</td><td>30 web pages for one part would drown the rest</td></tr>
+      <tr><td><b>Parallel</b>, independent parts</td><td>five sub-questions that do not depend on each other</td></tr>
+      <tr><td><b>Separate owners</b></td><td>the library team looks after the library agent</td></tr>
+    </table>
+    <div class="takeaway"><span class="lbl">Stay with one</span><span>when the task is small, the steps <b>depend on each other</b>, or the parts must agree on many small decisions.</span></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 08 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Talk about it</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">2 minutes with your neighbour</div>
+    <h2>One agent or a <em>team</em>?</h2>
+    <div class="cards cols-4" style="margin-top:26px">
+      <div class="card "><div class="k">1</div><h3>FAQ bot</h3><p>A college FAQ with 5 tools: timetable, exams, fees, library, canteen.</p></div>
+      <div class="card "><div class="k">2</div><h3>Research report</h3><p>Read about 40 web pages to answer 5 separate sub-questions.</p></div>
+      <div class="card "><div class="k">3</div><h3>Two coders</h3><p>Front end and back end of one small app, at the same time, without seeing each other's work.</p></div>
+      <div class="card hot"><div class="k">4</div><h3>Company assistant</h3><p>40 tools: HR, IT and finance, each looked after by a different team.</p></div>
+    </div>
+    <div class="takeaway"><span class="lbl">Say why</span><span>Name the <b>reason</b> from the last slide, or say which steps <b>depend on each other</b>.</span></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 09 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>The baseline</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 3 · TODO 1</div>
+    <h2>One agent, <em>six</em> tools</h2>
+    <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:34px;margin-top:24px">
+      <div><div class="code" style="font-size:19px;padding:20px 26px">ALL_TOOLS = [search_books, check_loans,       <span class="c"># library</span>
+             get_timetable, get_exam_date,     <span class="c"># timetable</span>
+             get_fee, calculator]              <span class="c"># money</span>
+
+single = create_agent(llm, tools=ALL_TOOLS,
+    system_prompt="You are the Himal College campus helper. ...",
+    middleware=[ToolCallLimitMiddleware(run_limit=8)])
+
+single_results = test(single, "single")      <span class="c"># 4 questions</span></div></div>
+      <div>
+        <table class="tbl" style="margin-top:0">
+          <tr><th>#</th><th class="acc">Test question</th></tr>
+          <tr><td>1</td><td>Python exam date</td></tr>
+          <tr><td>2</td><td>ML book + my overdue books</td></tr>
+          <tr><td>3</td><td>lab fee + exam fee</td></tr>
+          <tr><td>4</td><td>exam fee + <b>my</b> library fine</td></tr>
+        </table>
+        <p class="caption" style="margin-top:18px">Question 4 needs <b>two areas</b>: overdue days from the library, then the fine from money.</p>
+      </div>
+    </div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 10 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>The supervisor</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 4 · subagents as tools</div>
+    <h2>A <em>supervisor</em> and three specialists</h2>
+    <svg class="diagram" viewBox="0 0 1760 430" style="margin-top:24px">
+      <rect class="box-acc" x="680" y="0" width="400" height="90"/>
+      <text class="tx-l white" x="880" y="56" style="font-size:32px;fill:#fff">supervisor</text>
+      <path class="line" d="M780 90 L300 170" marker-end="url(#arrow)"/>
+      <path class="line" d="M880 90 L880 170" marker-end="url(#arrow)"/>
+      <path class="line" d="M980 90 L1460 170" marker-end="url(#arrow)"/>
+      <text class="tx-s" x="470" y="118" style="font-size:22px">ask_library</text>
+      <text class="tx-s" x="960" y="140" style="font-size:22px;text-anchor:start">ask_timetable</text>
+      <text class="tx-s" x="1290" y="118" style="font-size:22px">ask_money</text>
+      <rect class="box" x="100" y="170" width="400" height="90"/><text class="tx-l" x="300" y="226" style="font-size:28px">library agent</text>
+      <rect class="box" x="680" y="170" width="400" height="90"/><text class="tx-l" x="880" y="226" style="font-size:28px">timetable agent</text>
+      <rect class="box" x="1260" y="170" width="400" height="90"/><text class="tx-l" x="1460" y="226" style="font-size:28px">money agent</text>
+      <rect class="box-soft" x="100" y="290" width="400" height="110"/><text class="tx-s" x="300" y="336" style="font-size:24px">search_books</text><text class="tx-s" x="300" y="376" style="font-size:24px">check_loans</text>
+      <rect class="box-soft" x="680" y="290" width="400" height="110"/><text class="tx-s" x="880" y="336" style="font-size:24px">get_timetable</text><text class="tx-s" x="880" y="376" style="font-size:24px">get_exam_date</text>
+      <rect class="box-soft" x="1260" y="290" width="400" height="110"/><text class="tx-s" x="1460" y="336" style="font-size:24px">get_fee</text><text class="tx-s" x="1460" y="376" style="font-size:24px">calculator</text>
+    </svg>
+    <p class="caption">The supervisor has <b>no data tools</b>. Its three tools <b>are</b> the specialists. TODO 2 and TODO 4.</p>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 11 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>A specialist as a tool</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 4 · TODO 3</div>
+    <h2>Only the <em>last message</em> comes back</h2>
+    <div class="code" style="font-size:20px;padding:22px 28px">library_agent = create_agent(llm, tools=[search_books, check_loans],
+                             system_prompt="You are the Himal College library desk. ...")
+
+@tool
+<span class="k">def</span> ask_library(request: str) -&gt; str:
+    """Ask the library desk: find books by topic, or check a student's loans (give the student id)."""
+    result = library_agent.invoke({"messages": request})   <span class="c"># its OWN context</span>
+    <span class="k">return</span> result["messages"][-1].content                  <span class="c"># only its reply</span></div>
+    <div class="cards cols-2" style="margin-top:20px">
+      <div class="card "><div class="k">The docstring</div><h3>How the boss chooses</h3><p>The supervisor reads it to decide who to ask, and what to put in the request.</p></div>
+      <div class="card hot"><div class="k">Same as Week 3</div><h3>The research sub-agent</h3><p>Same move, three times. The meter counts the specialists' calls too.</p></div>
+    </div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 12 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Measure both</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 5 · TODO 5</div>
+    <h2>Same questions, <em>your</em> numbers</h2>
+    <table class="tbl">
+      <tr><th>Design</th><th>Passed</th><th>Model calls</th><th>Tokens</th><th class="acc">Seconds</th></tr>
+      <tr><td><b>single</b> agent</td><td>__ / 4</td><td>__</td><td>__</td><td>__</td></tr>
+      <tr><td><b>supervisor</b> + 3</td><td>__ / 4</td><td>__</td><td>__</td><td>__</td></tr>
+    </table>
+    <div class="cards cols-2" style="margin-top:24px">
+      <div class="card "><div class="k">Every question</div><h3>Two models, not one</h3><p>The supervisor's model <b>and</b> a specialist's, and the supervisor reads the reply again.</p></div>
+      <div class="card hot"><div class="k">Question 4</div><h3>One after the other</h3><p>Library first, then money with the overdue days. Nothing ran in parallel.</p></div>
+    </div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 13 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Where a team wins</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 6 · isolate</div>
+    <h2>Total cost <em>up</em>, main context <em>down</em></h2>
+    <svg class="diagram" viewBox="0 0 1760 230" style="margin-top:24px">
+      <rect class="box" x="0" y="30" width="800" height="170"/>
+      <text class="tx-l" x="400" y="86" style="font-size:30px">single agent's context</text>
+      <text class="tx-s" x="400" y="136" style="font-size:22px">6 tool descriptions</text>
+      <text class="tx-s" x="400" y="170" style="font-size:22px">+ the whole catalog page (about 1,000 characters)</text>
+      <rect class="box-soft" x="960" y="30" width="800" height="170"/>
+      <text class="tx-l" x="1360" y="86" style="font-size:30px">supervisor's context</text>
+      <text class="tx-s" x="1360" y="136" style="font-size:22px">3 tool descriptions</text>
+      <text class="tx-s" x="1360" y="170" style="font-size:22px">+ two short replies (the page stayed in the library agent)</text>
+    </svg>
+    <div class="takeaway"><span class="lbl">The honest answer</span><span>With 6 tools the small context bought <b>nothing</b>. With <b>40 tools</b> or <b>pages of tool results</b>, one agent starts to choose wrong, and you would see it in the <b>passed</b> column.</span></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 14 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Classwork 1</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Classwork 1 · build it yourself · about 10 minutes</div>
+    <h2>Add a fourth <em>specialist</em></h2>
+    <div style="margin-top:14px"><div class="num-row" style="padding:14px 0"><div class="n" style="font-size:36px;width:56px">1</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:30px">Run the cell that makes the canteen's <code>MENU</code> and its tool <code>get_menu</code>.</div></div><div class="num-row" style="padding:14px 0"><div class="n" style="font-size:36px;width:56px">2</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:30px">Make <code>canteen_agent</code> and the tool <code>ask_canteen</code>, with a docstring that says <b>what it can answer</b>.</div></div><div class="num-row" style="padding:14px 0"><div class="n" style="font-size:36px;width:56px">3</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:30px">Make <code>supervisor4</code> with <b>four</b> specialist tools.</div></div><div class="num-row" style="padding:14px 0"><div class="n" style="font-size:36px;width:56px">4</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:30px">Ask: <i>"What is for lunch on Monday and how much is it? Also, when is my AI exam?"</i> Run the check.</div></div></div>
+    <div class="takeaway"><span class="lbl">Done when</span><span>it asked the canteen <b>and</b> the timetable, and the answer has dal bhat, Rs 150 and 19 December. Finished early? Give the single agent <code>get_menu</code> and compare.</span></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 15 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Contracts</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 7 · TODO 6</div>
+    <h2>A specialist <em>cannot see</em> the chat</h2>
+    <div class="cards cols-3">
+      <div class="card "><div class="k">Input</div><h3>What the request must contain</h3><p>In the <b>docstring</b>: "give the student id", "give the days overdue".</p></div>
+      <div class="card "><div class="k">Output</div><h3>Shape and length</h3><p>In the <b>prompt</b>: "at most 2 sentences, exact numbers".</p></div>
+      <div class="card hot"><div class="k">Failure</div><h3>Never ask back</h3><p>No student is there. Reply <code>MISSING: student id</code> so the supervisor can fix it.</p></div>
+    </div>
+    <div class="code" style="font-size:19px;padding:18px 26px;margin-top:22px">CONTRACT = (" Use your tools. Reply in at most 2 sentences with exact titles and numbers."
+            " If the request is missing something you need, do not ask a question:"
+            " reply only 'MISSING: ' and what you need.")</div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 16 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Classwork 2</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Classwork 2 · build it yourself · about 10 minutes</div>
+    <h2>Fix a broken <em>contract</em></h2>
+    <div style="margin-top:14px"><div class="num-row" style="padding:14px 0"><div class="n" style="font-size:36px;width:56px">1</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:30px">Run <code>team_broken</code>: its money tool's docstring is just <code>"Money."</code> and its prompt wants long explanations.</div></div><div class="num-row" style="padding:14px 0"><div class="n" style="font-size:36px;width:56px">2</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:30px"><b>Output + failure:</b> <code>money_fixed</code> replies in one sentence with rupees, or <code>MISSING: ...</code>.</div></div><div class="num-row" style="padding:14px 0"><div class="n" style="font-size:36px;width:56px">3</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:30px"><b>Input:</b> <code>ask_money_fixed</code>'s docstring says what the request must contain (for a fine: the days overdue).</div></div><div class="num-row" style="padding:14px 0"><div class="n" style="font-size:36px;width:56px">4</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:30px">Build <code>team_fixed</code>, clear <code>money_replies</code>, run <code>test()</code> and the check.</div></div></div>
+    <div class="takeaway"><span class="lbl">Done when</span><span>the fixed team passes at least as many questions, with <b>shorter money replies</b> and fewer tokens.</span></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 17 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Wrap-up</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">How it fits together</div>
+    <h2>Start with one, split with <em>numbers</em></h2>
+    <div class="cards cols-4">
+      <div class="card "><div class="k">When not to</div><h3>It costs</h3><p>More calls and tokens; parts that make clashing decisions.</p></div>
+      <div class="card hot"><div class="k">Supervisor</div><h3>Specialists as tools</h3><p>Each an agent in a <code>@tool</code>; only its last message comes back.</p></div>
+      <div class="card "><div class="k">Measure</div><h3>Same questions</h3><p>Passed, calls, tokens, seconds, and the main context.</p></div>
+      <div class="card "><div class="k">Contracts</div><h3>Input, output, failure</h3><p>Docstring in, short reply out, <code>MISSING:</code> when stuck.</p></div>
+    </div>
+    <div class="ex-strip" style="margin-top:26px"><span class="lbl">Next class</span> <b>Handoffs</b>: an agent passes the <b>whole conversation</b> to another, which then talks to the student directly</div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+</div><!-- /deck-stage -->
+</div><!-- /deck-viewport -->
+
+<div class="deck-controls">
+  <button id="btn-prev" aria-label="Previous">&larr;</button>
+  <span id="counter">01 / 17</span>
+  <button id="btn-next" aria-label="Next">&rarr;</button>
+  <button id="btn-theme">Theme (T)</button>
+  <button id="btn-notes">Questions (Q)</button>
+  <button id="btn-full">Full (F)</button>
+</div>
+<div class="notes-panel" id="notes-panel"></div>
+
+<script src="../assets/js/deck.js"></script>
+</body>
+</html>

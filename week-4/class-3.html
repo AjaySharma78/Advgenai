@@ -48,7 +48,7 @@
     <h1>Teams in a<br><em>workflow</em></h1>
     <p class="lede">Week 4, Day 3: agents as steps of a graph. Parallel where the parts are independent, replies your code can check, and one brief everyone follows.</p>
   </div>
-  <div class="side-block"><div class="label">Today</div><p>Structured replies.<br>The clash.<br>The shared brief.</p></div>
+  <div class="side-block"><div class="label">Today</div><p>Structured replies.<br>The clash.<br>The shared brief.<br>Team memory.</p></div>
   <div class="accent-bar"></div>
 </section>
 
@@ -232,6 +232,51 @@ builder.add_edge(["venue", "budget"], "poster")                           <span 
 
 <!-- ============ 13 ============ -->
 <section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Team memory</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 5 · TODO 7 · CHECK 5</div>
+    <h2>The state lasts one run, the <em>store</em> lasts</h2>
+    <table class="tbl"><tr><th>Shared</th><th>Lives in</th><th class="acc">Lasts</th></tr><tr><td><b>decisions</b></td><td>the brief, in the state</td><td>one run</td></tr><tr><td><b>results</b></td><td>a state field (<code>VenuePlan</code>)</td><td>one run</td></tr><tr><td><b>lessons</b></td><td>the <b>store</b>, one team folder</td><td>across runs</td></tr></table>
+    <div class="code" style="font-size:19px;padding:20px 26px"><span class="k">def</span> make_brief_with_memory(state, runtime: Runtime):          <span class="c"># reads the lessons</span>
+    lessons = [i.value["lesson"] <span class="k">for</span> i <span class="k">in</span> runtime.store.search(LESSONS)]
+<span class="k">def</span> save_lessons(state, runtime: Runtime):                    <span class="c"># writes them, after the check</span>
+    runtime.store.put(LESSONS, "last_fest", {"lesson": ...})       <span class="c"># same key: update, not duplicate</span>
+fest_memory = bm.compile(store=team_store)</div>
+    <div class="takeaway"><span class="lbl">Rule</span><span><b>One</b> step reads, <b>one</b> step writes. Agents get lessons <b>through the brief</b>, so they all remember the same thing.</span></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 14 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Context sharing</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 5 · TODO 8</div>
+    <h2>Hand over the <em>trace</em> or the <em>result</em>?</h2>
+    <table class="tbl"><tr><th>Poster gets</th><th>Tokens</th><th>Biggest call</th><th class="acc">Same room and date?</th></tr><tr><td><b>full trace</b> of the venue agent</td><td>__</td><td>__</td><td>__</td></tr><tr><td><b>result only</b> (<code>VenuePlan</code>)</td><td>__</td><td>__</td><td>__</td></tr></table>
+    <div class="cards cols-2" style="margin-top:22px">
+      <div class="card "><div class="k">Full trace</div><h3>When the work carries on</h3><p>The next agent continues the same job (Day 2's handoffs). Cognition: decisions hide in the trace.</p></div>
+      <div class="card hot"><div class="k">Result</div><h3>When the decisions are in fields</h3><p>A structured reply pulls the decisions out, for a fraction of the tokens.</p></div>
+    </div>
+    <div class="takeaway"><span class="lbl">Rule</span><span>Hand over the <b>smallest context that holds every decision</b> the next agent depends on.</span></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 15 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Classwork 3</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Classwork 3 · build it yourself · about 5 minutes</div>
+    <h2>A lesson from the <em>guests</em></h2>
+    <div style="margin-top:14px"><div class="num-row" style="padding:14px 0"><div class="n" style="font-size:36px;width:56px">1</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:30px"><code>team_store.put(LESSONS, "guests", ...)</code>: <i>"The Open Ground was too cold in December: book an indoor room."</i></div></div><div class="num-row" style="padding:14px 0"><div class="n" style="font-size:36px;width:56px">2</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:30px">Run <code>fest_memory</code> again with <code>REQUEST</code>.</div></div><div class="num-row" style="padding:14px 0"><div class="n" style="font-size:36px;width:56px">3</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:30px">Print the brief's <code>lessons</code> and the venue's room.</div></div></div>
+    <div class="takeaway"><span class="lbl">Done when</span><span>the lesson is in the brief and the room is <b>indoors</b>, without changing one agent. Finished early? Forget old lessons.</span></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 16 ============ -->
+<section class="slide grid-bg">
   <div class="meta-left"><span class="dot"></span>Wrap-up</div><div class="slide-num"></div>
   <div class="pad">
     <div class="eyebrow">How it fits together</div>
@@ -242,6 +287,7 @@ builder.add_edge(["venue", "budget"], "poster")                           <span 
       <div class="card "><div class="k">Brief</div><h3>Decide once</h3><p>Every agent follows the same decisions.</p></div>
       <div class="card "><div class="k">Parallel</div><h3>Where independent</h3><p>Saves time, not tokens.</p></div>
     </div>
+    <div class="takeaway"><span class="lbl">Share</span><span>decisions in the <b>brief</b>, results in <b>fields</b>, lessons in the <b>store</b>, the full trace only when nothing smaller will do.</span></div>
     <div class="ex-strip" style="margin-top:22px"><span class="lbl">Next class</span> <b>The project</b>: a team for a task that really splits, measured against one agent with an eval set</div>
   </div>
   <div class="accent-bar"></div>
@@ -252,7 +298,7 @@ builder.add_edge(["venue", "budget"], "poster")                           <span 
 
 <div class="deck-controls">
   <button id="btn-prev" aria-label="Previous">&larr;</button>
-  <span id="counter">01 / 13</span>
+  <span id="counter">01 / 16</span>
   <button id="btn-next" aria-label="Next">&rarr;</button>
   <button id="btn-theme">Theme (T)</button>
   <button id="btn-notes">Questions (Q)</button>

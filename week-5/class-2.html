@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en" data-week="5">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 5 · Day 2: Observability, open the trace (control room)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Patrick+Hand&family=Caveat:wght@500;700&family=Architects+Daughter&family=Special+Elite&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/deck.css">
+<link rel="stylesheet" href="../assets/css/sketch.css">
+<link rel="stylesheet" href="../assets/css/themes.css">
+<style>h2 + .code, h2 + div > .code { margin-top: 30px; }  /* air between a heading and a code block */
+#notes-panel, #btn-notes { display: none !important; }  /* the Q&A notes live in the presenter deck only */</style>
+</head>
+<body>
+
+<!-- shared arrowheads for every diagram -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker>
+    <marker id="arrow-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent-line)"/></marker>
+    <!-- makes lines and boxes look hand-drawn -->
+    <filter id="rough" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="7" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="4" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+</svg>
+
+<div class="progress"></div>
+<div class="deck-viewport">
+<div class="deck-stage">
+
+<!-- ============ 01 ============ -->
+<section class="slide grid-bg title-slide">
+  <div class="meta-left"><span class="dot"></span>Week 5 · Day 2</div>
+  <div class="title-meta-right">90 min · You build</div>
+  <div class="geo"><svg class="doodle" viewBox="0 0 420 440" aria-hidden="true"><g filter="url(#rough)"><rect class="fill-b" x="40" y="60" width="230" height="40" rx="8"/><rect class="ink" x="40" y="60" width="230" height="40" rx="8"/><rect class="fill-y" x="90" y="130" width="150" height="40" rx="8"/><rect class="ink" x="90" y="130" width="150" height="40" rx="8"/><rect class="fill-r" x="140" y="200" width="200" height="40" rx="8"/><rect class="ink" x="140" y="200" width="200" height="40" rx="8"/><rect class="fill-g" x="70" y="270" width="120" height="40" rx="8"/><rect class="ink" x="70" y="270" width="120" height="40" rx="8"/><circle class="ink" cx="290" cy="250" r="70" style="stroke-width:12"/><path class="ink" d="M340 300 L392 352" style="stroke-width:22"/></g><text x="210" y="434" style="font-size:34px;text-anchor:middle" transform="rotate(-3 210 434)">found it!</text></svg></div>
+  <div class="pad">
+    <div class="eyebrow">Advanced Generative AI</div>
+    <h1>Open the<br><em>trace</em></h1>
+    <p class="lede">Week 5: production agents. Day 2 is observability: see every step of a run, and find the one that broke.</p>
+  </div>
+  <div class="side-block"><div class="label">Today</div><p>Build a tracer.<br>Debug two incidents.<br>Metrics and alerts.</p></div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 02 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>The problem</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">after you ship</div>
+    <h2>"It told me the <em>wrong total</em>"</h2>
+    <div class="cards cols-3" style="margin-top:24px"><div class="card "><div class="k">Day 1</div><h3>Before</h3><p>The eval suite: is this change safe to ship?</p></div><div class="card hot"><div class="k">Day 2</div><h3>After</h3><p>The helper is live. A student complains. What did it actually do?</p></div><div class="card "><div class="k">You have</div><h3>Only the answer</h3><p>"Rs 1,500." Which of 6 steps went wrong? The answer cannot tell you.</p></div></div><div class="takeaway"><span class="lbl">Today</span><span>Record <b>every step</b> of every run, and turn a complaint into <b>one wrong step</b>.</span></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 03 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Three signals</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 1 · logs, metrics, traces</div>
+    <h2>Three ways to see <em>inside</em></h2>
+    <table class="tbl"><tr><th>Signal</th><th>What it is</th><th class="acc">It answers</th></tr><tr><td><b>Log</b></td><td>one line about one event</td><td>what happened at 10:42?</td></tr><tr><td><b>Metric</b></td><td>a number over many runs</td><td>is it getting worse?</td></tr><tr><td><b>Trace</b></td><td>the whole story of <b>one</b> run, step by step</td><td>why was <b>this</b> run slow or wrong?</td></tr></table><div class="takeaway"><span class="lbl">Span</span><span>one step of a trace: a model call or a tool call, with <b>time, input, output, tokens, error</b>.</span></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 04 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>A trace</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 1 · what LangSmith, Langfuse and OpenTelemetry store</div>
+    <h2>One run, <em>six</em> spans</h2>
+    <div class="code" style="font-size:19px;padding:22px 28px;margin-top:22px">trace: "I am S101. Exam fee plus my fine?"                 3.1 s   2,150 tokens
+ 1 model  gpt-oss-120b    900 ms  in  640 out 60  -> check_loans(S101), get_fee(exam fee)
+ 2 tool   check_loans       0 ms                  -> Python Crash Course: 4 days overdue
+ 3 tool   get_fee           0 ms                  -> exam fee: Rs 1500
+ 4 model  gpt-oss-120b    700 ms  in  760 out 40  -> calculator(1500 + 4 * 50)
+ 5 tool   calculator        0 ms                  -> 1700
+ 6 model  gpt-oss-120b    600 ms  in  810 out 30  -> "You pay Rs 1,700 in total."</div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 05 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Build a tracer</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 2 · TODO 1 · callbacks</div>
+    <h2>Start and end share a <em>run_id</em></h2>
+    <div class="code" style="font-size:19px;padding:22px 28px;margin-top:22px"><span class="k">class</span> Tracer(BaseCallbackHandler):
+    <span class="k">def</span> on_chat_model_start(self, serialized, messages, *, run_id, **kw):
+        self.open[run_id] = {"kind": "model", "start": time.time(), ...}
+    <span class="k">def</span> on_llm_end(self, response, *, run_id, **kw):
+        span = self.open.pop(run_id)          <span class="c"># the same step</span>
+        span["in_tokens"] = ...; self.close(span)
+    <span class="k">def</span> on_tool_start(...)  /  on_tool_end(...)  /  on_tool_error(...)</div><div class="takeaway"><span class="lbl">Same as Week 4</span><span>The Meter was a callback with one event. The tracer listens to <b>five</b>.</span></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 06 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Read a trace</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 3 · TODO 2</div>
+    <h2>Where do the time and tokens <em>go</em>?</h2>
+    <div class="cards cols-2" style="margin-top:24px"><div class="card "><div class="k">Time</div><h3>In the models</h3><p>Tools read a small dict: about 0 ms. Unless a tool is slow, and then the trace shows it at once.</p></div><div class="card hot"><div class="k">Tokens</div><h3><code>in</code> grows</h3><p>Every model call re-reads the whole conversation. 5 calls pay for the prompt 5 times.</p></div></div><table class="tbl"><tr><th>summarise(trace)</th><th>model_ms</th><th>tool_ms</th><th>tool_calls</th><th>tool_errors</th><th class="acc">biggest_call</th></tr><tr><td>Check 1</td><td>most</td><td>~0</td><td>2 to 4</td><td>0</td><td>the last call</td></tr></table>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 07 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Incident A</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 4 · debug with traces</div>
+    <h2>"It took <em>forever</em>"</h2>
+    <div class="ex-strip" style="margin-top:22px"><span class="lbl">Complaint</span> "It took forever to tell me my Monday classes."</div><div class="code" style="font-size:19px;padding:22px 28px;margin-top:22px"> 1 model  gpt-oss-120b    800 ms  -> get_timetable(monday)
+ 2 tool   get_timetable  4012 ms  -> 9:00 Python lab, 11:00 Maths, 14:00 AI     <span class="c"># &lt;- here</span>
+ 3 model  gpt-oss-120b    600 ms  -> "On Monday you have..."</div><div class="takeaway"><span class="lbl">Whose fault?</span><span>The <b>timetable server</b>. The answer is right, so Day 1's suite passed it. Do not touch the prompt.</span></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 08 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Incident B</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 4 · debug with traces</div>
+    <h2>An error, then <em>another</em></h2>
+    <div class="ex-strip" style="margin-top:22px"><span class="lbl">Complaint</span> "I asked for the exam fee and got a number nobody can explain."</div><div class="code" style="font-size:19px;padding:22px 28px;margin-top:22px"> 2 tool   get_fee   -> Error: unknown fee 'exam fee'.   <span class="c">&lt;-- ERROR</span>
+ 4 tool   get_fee   -> Error: unknown fee 'Exam Fee'.   <span class="c">&lt;-- ERROR</span>
+ 6 tool   get_fee   -> Error: unknown fee 'exam_fee '.  <span class="c">&lt;-- ERROR</span></div><div class="takeaway"><span class="lbl">Whose fault?</span><span>The <b>tool</b>: a migration renamed the keys to <code>exam_fee</code>. The model did its best with broken data.</span></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 09 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Classwork 1</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Classwork 1 · build it yourself · about 10 minutes</div>
+    <h2>Find the <em>first</em> wrong step</h2>
+    <div class="ex-strip" style="margin-top:22px"><span class="lbl">Complaint</span> "I'm S101. Exam fee plus my fine, it said <b>Rs 1,500</b>. I have an overdue book!"</div><div style="margin-top:10px"><div class="num-row" style="padding:12px 0"><div class="n" style="font-size:36px;width:56px">1</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:28px">Trace the question on <code>mystery_helper</code>, and <code>show()</code> it.</div></div><div class="num-row" style="padding:12px 0"><div class="n" style="font-size:36px;width:56px">2</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:28px">Find the <b>first</b> span whose output is wrong. Read its input and output.</div></div><div class="num-row" style="padding:12px 0"><div class="n" style="font-size:36px;width:56px">3</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:28px">Set <code>bad_step</code>, <code>bad_tool</code> and <code>fault</code>: <code>"tool"</code> or <code>"model"</code>.</div></div></div><div class="takeaway"><span class="lbl">Done when</span><span>the check prints the span you picked and PASS. Do not read the tool's code first.</span></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 10 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Metrics</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 5 · TODO 3 · from traces to numbers</div>
+    <h2>Averages hide the <em>slow ones</em></h2>
+    <table class="tbl"><tr><th>Metric</th><th class="acc">Why</th></tr><tr><td><b>error rate</b></td><td>share of runs with a crash or a tool error</td></tr><tr><td><b>p50</b> latency</td><td>what a <b>typical</b> student waits (the median)</td></tr><tr><td><b>p95</b> latency</td><td>what the slowest <b>1 in 20</b> wait</td></tr><tr><td><b>tokens per run</b></td><td>the cost: a change that doubles it doubles the bill</td></tr></table><div class="takeaway"><span class="lbl">Group by version</span><span>When a metric jumps, the first question is <b>what changed?</b> Every trace records its <code>version</code>.</span></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 11 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Live traffic</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 6 · TODO 4 · no expected answers</div>
+    <h2><em>Flag</em> runs from the trace alone</h2>
+    <div class="cards cols-4" style="margin-top:24px"><div class="card "><div class="k">tool_error</div><h3>A tool span failed</h3><p></p></div><div class="card hot"><div class="k">ungrounded</div><h3>A number from nowhere</h3><p>Not in the question, not in any tool output.</p></div><div class="card "><div class="k">too_many_tools</div><h3>More than 5 calls</h3><p></p></div><div class="card "><div class="k">crashed</div><h3>An exception</h3><p></p></div></div><div class="ex-strip" style="margin-top:22px"><span class="lbl">The loop</span> students → traces → <b>flags</b> → a person reviews → <b>new eval case</b> → the Day 1 gate blocks the bug next time</div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 12 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Alerts</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 6 · rules on metrics</div>
+    <h2>Nobody watches a dashboard <em>all day</em></h2>
+    <div class="code" style="font-size:20px;padding:22px 28px;margin-top:22px">ALERT_RULES = [("error rate above 5%", "error_rate", 0.05),
+               ("p95 above 8 seconds", "p95_s", 8)]
+check_alerts(metrics(traces), ALERT_RULES)      <span class="c"># "ALERT: ..." or "all quiet"</span></div><div class="takeaway"><span class="lbl">An alert</span><span>says <b>when to look</b>. The trace says <b>where</b>.</span></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 13 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Classwork 2</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Classwork 2 · build it yourself · about 10 minutes</div>
+    <h2>A <em>cost</em> alert</h2>
+    <div class="ex-strip" style="margin-top:22px"><span class="lbl">Last night</span> Someone pasted the whole <b>college handbook</b> into the prompt, "so it knows everything".</div><div style="margin-top:10px"><div class="num-row" style="padding:12px 0"><div class="n" style="font-size:36px;width:56px">1</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:28px"><code>baseline</code> = tokens per run of the <code>v1</code> traces.</div></div><div class="num-row" style="padding:12px 0"><div class="n" style="font-size:36px;width:56px">2</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:28px"><code>MY_RULES</code>: add <code>"tokens 50% above v1"</code> with limit <code>1.5 * baseline</code>.</div></div><div class="num-row" style="padding:12px 0"><div class="n" style="font-size:36px;width:56px">3</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:28px">Trace 3 questions on <code>handbook_helper</code>, version <code>"v1-handbook"</code>.</div></div><div class="num-row" style="padding:12px 0"><div class="n" style="font-size:36px;width:56px">4</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:28px"><code>fired = check_alerts(...)</code> on those traces.</div></div></div><div class="takeaway"><span class="lbl">Done when</span><span>the cost alert fires. Why so many more tokens? Part 3: every call re-reads the prompt.</span></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 14 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Talk about it</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">2 minutes with your neighbour</div>
+    <h2>What would you <em>store</em>?</h2>
+    <div class="cards cols-4" style="margin-top:24px"><div class="card "><div class="k">1</div><h3>The question</h3><p>Needed to debug. But students type names, emails, phone numbers.</p></div><div class="card "><div class="k">2</div><h3>Tool outputs</h3><p>Loans, fees, grades. Whose data is it?</p></div><div class="card "><div class="k">3</div><h3>Every run</h3><p>Or 1 in 10? What do you lose by sampling?</p></div><div class="card hot"><div class="k">4</div><h3>For how long</h3><p>A day? A year? Who may read it?</p></div></div><div class="takeaway"><span class="lbl">Tomorrow</span><span>Day 3 redacts personal data <b>before</b> the model and the traces see it.</span></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 15 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Wrap-up</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">How it fits together</div>
+    <h2>From a complaint to <em>one step</em></h2>
+    <div class="cards cols-4" style="margin-top:24px"><div class="card "><div class="k">Trace</div><h3>Spans</h3><p>Every model and tool call: time, tokens, input, output, error.</p></div><div class="card hot"><div class="k">Debug</div><h3>First wrong span</h3><p>Then whose fault: tool, model or slow.</p></div><div class="card "><div class="k">Metrics</div><h3>p95, errors, tokens</h3><p>Grouped by version.</p></div><div class="card "><div class="k">Watch</div><h3>Flags and alerts</h3><p>Flagged runs become eval cases.</p></div></div><div class="ex-strip" style="margin-top:22px"><span class="lbl">Next class</span> <b>Reliability and safety</b>: retries, fallbacks and limits, and guardrails against data that gives the agent orders</div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+</div><!-- /deck-stage -->
+</div><!-- /deck-viewport -->
+
+<div class="deck-controls">
+  <button id="btn-prev" aria-label="Previous">&larr;</button>
+  <span id="counter">01 / 15</span>
+  <button id="btn-next" aria-label="Next">&rarr;</button>
+  <button id="btn-theme">Theme (T)</button>
+  <button id="btn-notes">Questions (Q)</button>
+  <button id="btn-full">Full (F)</button>
+</div>
+<div class="notes-panel" id="notes-panel"></div>
+
+<script src="../assets/js/deck.js"></script>
+</body>
+</html>

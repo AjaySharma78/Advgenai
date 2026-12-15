@@ -37,7 +37,13 @@ Advgenai/
 │   ├── class-4.html · class-4.ipynb   Day 4: the project (worked example + your own team)
 │   ├── assignment.ipynb  the weekly homework: five short tasks
 │   └── class-1 … class-4 _solution.ipynb and assignment_solution.ipynb   the finished notebooks (publish them after class)
-└── week-5/ … week-6/     empty for now
+├── week-5/               Production agents (theme: the control room)
+│   ├── index.html        the 4 day rows (Days 1 to 3 open)
+│   ├── class-1.html · class-1.ipynb   Day 1: evals (eval set, graders, judge, trials, regression gate)
+│   ├── class-2.html · class-2.ipynb   Day 2: observability (tracer, incidents, metrics, flags, alerts)
+│   ├── class-3.html · class-3.ipynb   Day 3: reliability and safety (retry, fallback, limits, injection, PII, permissions)
+│   └── class-1 … class-3 _solution.ipynb   the finished notebooks (publish them after class)
+└── week-6/               empty for now
 ```
 `assets/` is the one folder added on top of the layout you showed, so the CSS and JS are not copied into every page.
 

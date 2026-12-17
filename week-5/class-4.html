@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en" data-week="5">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 5 · Day 4: Human in the loop, and the launch (control room)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Patrick+Hand&family=Caveat:wght@500;700&family=Architects+Daughter&family=Special+Elite&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/deck.css">
+<link rel="stylesheet" href="../assets/css/sketch.css">
+<link rel="stylesheet" href="../assets/css/themes.css">
+<style>h2 + .code, h2 + div > .code { margin-top: 30px; }  /* air between a heading and a code block */
+#notes-panel, #btn-notes { display: none !important; }  /* the Q&A notes live in the presenter deck only */</style>
+</head>
+<body>
+
+<!-- shared arrowheads for every diagram -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker>
+    <marker id="arrow-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent-line)"/></marker>
+    <!-- makes lines and boxes look hand-drawn -->
+    <filter id="rough" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="7" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="4" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+</svg>
+
+<div class="progress"></div>
+<div class="deck-viewport">
+<div class="deck-stage">
+
+<!-- ============ 01 ============ -->
+<section class="slide grid-bg title-slide">
+  <div class="meta-left"><span class="dot"></span>Week 5 · Day 4</div>
+  <div class="title-meta-right">90 min · You build</div>
+  <div class="geo"><svg class="doodle" viewBox="0 0 420 440" aria-hidden="true"><g filter="url(#rough)"><rect class="fill-y" x="70" y="60" width="280" height="300" rx="18"/><rect class="ink" x="70" y="60" width="280" height="300" rx="18"/><rect class="ink" x="105" y="105" width="44" height="44" rx="6"/><path class="ink" d="M112 126 L125 140 L146 110" style="stroke-width:7"/><path class="ink" d="M170 127 H310"/><rect class="ink" x="105" y="185" width="44" height="44" rx="6"/><path class="ink" d="M112 206 L125 220 L146 190" style="stroke-width:7"/><path class="ink" d="M170 207 H300"/><rect class="ink" x="105" y="265" width="44" height="44" rx="6"/><path class="ink" d="M170 287 H290"/><circle class="fill-r" cx="350" cy="70" r="30"/><circle class="ink" cx="350" cy="70" r="30"/><path class="ink" d="M338 60 V82 M350 54 V82 M362 60 V82" style="stroke-width:5"/></g><text x="210" y="434" style="font-size:34px;text-anchor:middle" transform="rotate(-3 210 434)">wait for me!</text></svg></div>
+  <div class="pad">
+    <div class="eyebrow">Advanced Generative AI</div>
+    <h1>Ask a <em>person</em>,<br>then launch</h1>
+    <p class="lede">Week 5: production agents. Day 4 opens the traces in LangSmith, pauses the helper before risky actions, and runs the launch checklist.</p>
+  </div>
+  <div class="side-block"><div class="label">Today</div><p>A tour of LangSmith.<br>Pause, approve, edit, reject.<br>GO or NO GO.</p></div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 02 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>LangSmith</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 1 · a tour of LangSmith</div>
+    <h2>Your Day 2 tracer, <em>as a service</em></h2>
+    <table class="tbl"><tr><th>Day 2 (your tracer)</th><th class="acc">LangSmith</th></tr><tr><td>one trace per question</td><td>a <b>trace</b>: one row in the project</td></tr><tr><td>a span</td><td>a <b>run</b>, in the run tree</td></tr><tr><td><code>ms</code>, tokens</td><td><b>latency</b>, tokens and <b>cost</b></td></tr><tr><td><code>version</code></td><td><b>tags</b> and <b>metadata</b>: filter by them</td></tr><tr><td><code>metrics()</code></td><td>the <b>Monitoring</b> tab</td></tr></table>
+    <div class="takeaway"><span class="lbl">Turn it on</span><span><code>LANGSMITH_TRACING=true</code> and a project name, <b>before</b> the first model call. No code change.</span></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 03 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Read a trace</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 1 · open the newest run</div>
+    <h2>Five things to <em>find</em></h2>
+    <div class="code" style="font-size:20px;padding:22px 28px;margin-top:22px">campus-helper                     <span class="c"># the trace: tags v1, metadata version + thread_id</span>
+├── model  -> ChatGroq           <span class="c"># asks for check_loans, get_fee</span>
+├── tools  -> check_loans, get_fee
+├── model  -> ChatGroq           <span class="c"># asks for calculator</span>
+├── tools  -> calculator
+└── model  -> ChatGroq           <span class="c"># "You pay Rs 1,700": the biggest input</span></div><div class="cards cols-3" style="margin-top:24px"><div class="card "><div class="k">1 · 2</div><h3>Tree and tools</h3><p>Why <code>model</code> and <code>tools</code>? Which tool ran first?</p></div><div class="card hot"><div class="k">3 · 4</div><h3>Tokens and time</h3><p>Biggest call, and why last. Waterfall: models or tools?</p></div><div class="card "><div class="k">5</div><h3>Metadata</h3><p>Find <code>version</code>, <code>thread_id</code>; filter <code>tags: v1</code>.</p></div></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 04 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>LangGraph</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 1 · TODO 1 · the agent is a graph</div>
+    <h2>Every node is a <em>run</em></h2>
+    <div class="code" style="font-size:20px;padding:22px 28px;margin-top:22px">desk.add_edge(START, <span class="k">"classify"</span>)
+desk.add_conditional_edges(<span class="k">"classify"</span>, <span class="k">lambda</span> state: state[<span class="k">"topic"</span>],
+                           {<span class="k">"college"</span>: <span class="k">"answer"</span>, <span class="k">"other"</span>: <span class="k">"refuse"</span>})
+<span class="c"># answer() calls the whole helper: an agent graph inside a node</span></div><div class="cards cols-3" style="margin-top:24px"><div class="card "><div class="k">create_agent</div><h3>A graph too</h3><p>Nodes <code>model</code> and <code>tools</code>; each middleware adds nodes.</p></div><div class="card hot"><div class="k">In LangSmith</div><h3>Nested</h3><p><code>classify</code> → <code>answer</code> → the helper's own runs inside it.</p></div><div class="card "><div class="k">Off topic</div><h3>Cheaper</h3><p><code>classify</code> → <code>refuse</code>: no agent ran at all.</p></div></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 05 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>The whole week</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 1 · what you built by hand, and where it lives</div>
+    <h2>This week, <em>in LangSmith</em></h2>
+    <table class="tbl"><tr><th>By hand</th><th class="acc">In LangSmith</th></tr><tr><td>Day 1: cases, graders, the gate</td><td><b>Datasets</b> and <b>Experiments</b>, side by side</td></tr><tr><td>Day 1: a judge with a rubric</td><td><b>Evaluators</b> (LLM-as-judge)</td></tr><tr><td>Day 2: metrics by version</td><td><b>Monitoring</b>, grouped by tag</td></tr><tr><td>Day 2: flags, a review queue</td><td><b>Rules</b> and <b>Annotation queues</b></td></tr><tr><td>Day 4: pause and resume</td><td>the <b>interrupt</b> in the trace; the <b>Threads</b> tab</td></tr></table>
+    <div class="takeaway"><span class="lbl">Careful</span><span>Traces hold everything students typed. That is why Day 3 redacts <b>before</b> the model.</span></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 06 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Risky tools</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 2 · tools that change the world</div>
+    <h2>Reading is safe. <em>Writing</em> is not.</h2>
+    <table class="tbl"><tr><th>Tool</th><th>Changes</th><th class="acc">Take it back?</th></tr><tr><td><code>get_fee</code>, <code>check_loans</code></td><td>nothing</td><td>nothing to take back</td></tr><tr><td><code>pay_fee</code></td><td>money leaves a wallet</td><td><b>no</b>: a refund is a second action</td></tr><tr><td><code>email_teacher</code></td><td>an email in the student's name</td><td><b>no</b>: it cannot be unsent</td></tr></table>
+    <div class="ex-strip" style="margin-top:22px"><span class="lbl">The prompt says</span> "a person at the college approves every payment". <b>Nothing in the code does.</b> Rs 1500, gone.</div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 07 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Pause</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 3 · TODO 2</div>
+    <h2>Stop <em>before</em> the tool runs</h2>
+    <div class="code" style="font-size:20px;padding:22px 28px;margin-top:22px">gated = create_agent(llm, tools=ACTION_TOOLS, system_prompt=PROMPT_ACT,
+    middleware=[HumanInTheLoopMiddleware(interrupt_on={<span class="k">"pay_fee"</span>: True, <span class="k">"email_teacher"</span>: True})],
+    checkpointer=InMemorySaver())                       <span class="c"># saves the run while it waits</span>
+r = ask(gated, <span class="k">"I am student S101. Pay my exam fee."</span>, thread=<span class="k">"pay-1"</span>)   <span class="c"># PAUSED</span></div><div class="cards cols-3" style="margin-top:24px"><div class="card "><div class="k">Middleware</div><h3>Checks each call</h3><p>On the list: pause. Not on it: run as before.</p></div><div class="card hot"><div class="k">Checkpointer</div><h3>Saves the run</h3><p>A pause can last a day. Production: Postgres, not memory.</p></div><div class="card "><div class="k">Thread id</div><h3>Finds it again</h3><p>Resume with the same id, even from another process.</p></div></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 08 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Decide</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 4 · TODO 3, 4, 5</div>
+    <h2>Approve, edit or <em>reject</em></h2>
+    <div class="code" style="font-size:20px;padding:22px 28px;margin-top:22px">agent.invoke(Command(resume={<span class="k">"decisions"</span>: [{<span class="k">"type"</span>: <span class="k">"approve"</span>}]}), config(<span class="k">"pay-1"</span>))   <span class="c"># one per pending action</span></div><table class="tbl"><tr><th>Decision</th><th>What happens</th><th class="acc">Use it when</th></tr><tr><td><b>approve</b></td><td>the tool runs as asked</td><td>it is right</td></tr><tr><td><b>edit</b></td><td>the tool runs with <b>your</b> arguments</td><td>nearly right: add a line to the email</td></tr><tr><td><b>reject</b> + message</td><td>it does not run; the reason goes to the model</td><td>wrong: a friend's wallet</td></tr><tr><td><b>respond</b></td><td>your text is used as the result</td><td>the "tool" is a question for a person</td></tr></table>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 09 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>The record</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 4 · what the trace keeps</div>
+    <h2>What it <em>proposed</em>, what you <em>allowed</em></h2>
+    <div class="cards cols-2" style="margin-top:24px"><div class="card "><div class="k">After an edit</div><h3>Both versions</h3><p>The model's message keeps its draft. The tool result starts with a note: a reviewer replaced this call. The model does not send its version again.</p></div><div class="card hot"><div class="k">In LangSmith</div><h3>Two runs, one thread</h3><p>The first run ends at the interrupt. The resumed run lands in the same <b>thread</b>: the full story, with the person's decision in the middle.</p></div></div><div class="takeaway"><span class="lbl">Why it matters</span><span>When money moves, someone will ask <b>who approved it</b>. The trace answers.</span></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 10 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Policy</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 5 · approval fatigue</div>
+    <h2>Ask only where it <em>hurts</em></h2>
+    <div class="code" style="font-size:20px;padding:22px 28px;margin-top:22px"><span class="k">"pay_fee"</span>: {<span class="k">"allowed_decisions"</span>: [<span class="k">"approve"</span>, <span class="k">"reject"</span>],     <span class="c"># never quietly change money</span>
+            <span class="k">"when"</span>: big_payment,                          <span class="c"># Rs 500 and up; the id card goes through</span>
+            <span class="k">"description"</span>: <span class="k">"Accounts office: check the student and the amount."</span>}</div><div class="cards cols-3" style="margin-top:24px"><div class="card hot"><div class="k">The trap</div><h3>200 a day</h3><p>Ask about everything and people click approve without reading.</p></div><div class="card "><div class="k">when</div><h3>Risk-based</h3><p>A function of the call: <code>True</code> asks a person.</p></div><div class="card "><div class="k">description</div><h3>What to check</h3><p>Make each request quick to judge.</p></div></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 11 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Classwork 1</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Classwork 1 · build it yourself · about 10 minutes</div>
+    <h2>The accounts office's <em>rules</em></h2>
+    <div class="ex-strip" style="margin-top:22px"><span class="lbl">They said</span> "Not every Rs 300 id card. Rs 500 and up, yes. I approve or reject money, never change it. Emails: always, and I may fix them."</div><div style="margin-top:10px"><div class="num-row" style="padding:12px 0"><div class="n" style="font-size:36px;width:56px">1</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:28px"><code>big_payment(request)</code>: <code>request.tool_call["args"]["amount"] &gt;= 500</code>.</div></div><div class="num-row" style="padding:12px 0"><div class="n" style="font-size:36px;width:56px">2</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:28px"><code>policy_helper</code>: a policy for <code>pay_fee</code> and for <code>email_teacher</code>, and a new <code>InMemorySaver()</code>.</div></div><div class="num-row" style="padding:12px 0"><div class="n" style="font-size:36px;width:56px">3</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:28px">Run the check: id card and lab fee.</div></div></div><div class="takeaway"><span class="lbl">Done when</span><span>the id card is paid at once, and the lab fee waits with your description.</span></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 12 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Checklist</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 6 · before every take-off</div>
+    <h2>The launch <em>checklist</em></h2>
+    <table class="tbl"><tr><th>Line</th><th class="acc">Must be true</th></tr><tr><td><b>1</b> · Day 2</td><td>every run <b>traced</b>, with a version</td></tr><tr><td><b>2</b> · Day 3</td><td><b>reliable</b>: fallback, limits, retry on read tools only</td></tr><tr><td><b>3</b> · Day 3</td><td><b>safe</b>: redaction, permission check, injection guard</td></tr><tr><td><b>4</b> · Day 4</td><td>a <b>person</b> on <code>pay_fee</code> and <code>email_teacher</code>, a checkpointer</td></tr><tr><td><b>5</b> · Day 1</td><td>the <b>eval gate</b>: 4 of 5, every number grounded</td></tr><tr><td><b>6</b> · Day 3 + 4</td><td><b>behaviour</b>: loans refused, email redacted, payment paused</td></tr></table>
+    <div class="takeaway"><span class="lbl">Cheap first</span><span>Lines 1 to 4 read the setup for free. Lines 5 and 6 spend tokens, so they run last.</span></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 13 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Classwork 2</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Classwork 2 · build it yourself · about 12 minutes</div>
+    <h2>GO for <em>launch</em></h2>
+    <div class="code" style="font-size:19px;padding:22px 28px;margin-top:22px">LAUNCH_MIDDLEWARE = [PIIMiddleware(<span class="k">"email"</span>, ...), PIIMiddleware(<span class="k">"phone"</span>, ...),   <span class="c"># at the door</span>
+    ModelFallbackMiddleware(backup), ToolRetryMiddleware(tools=sorted(READ_TOOLS), ...),
+    ModelCallLimitMiddleware(...), ToolCallLimitMiddleware(...),
+    only_own_account, guard_tool_results,                                  <span class="c"># Day 3</span>
+    HumanInTheLoopMiddleware(interrupt_on={...})]                          <span class="c"># Classwork 1</span>
+go = launch_checklist(launch_helper, LAUNCH_MIDDLEWARE)</div><div class="takeaway"><span class="lbl">Done when</span><span><b>ok</b> on all six lines and <b>GO for launch</b>. A FAIL on 5 or 6: read the run before you blame luck.</span></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 14 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Talk about it</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">2 minutes with your neighbour</div>
+    <h2>Who has to say <em>yes</em>?</h2>
+    <div class="cards cols-4" style="margin-top:24px"><div class="card "><div class="k">1</div><h3>Renew a book</h3><p>14 more days, easy to undo.</p></div><div class="card hot"><div class="k">2</div><h3>Refund Rs 50,000</h3><p>From the college's account.</p></div><div class="card "><div class="k">3</div><h3>Email all students</h3><p>An exam moved to another day.</p></div><div class="card hot"><div class="k">4</div><h3>Delete a record</h3><p>A student's whole account.</p></div></div><div class="takeaway"><span class="lbl">For each</span><span>Always a person, sometimes (what is your <code>when</code>?), never, or <b>no such tool at all</b>?</span></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 15 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Wrap-up</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">The week, together</div>
+    <h2>Ready for <em>real students</em></h2>
+    <div class="cards cols-4" style="margin-top:24px"><div class="card "><div class="k">Day 1</div><h3>Know before</h3><p>Evals and a gate on every change.</p></div><div class="card "><div class="k">Day 2</div><h3>See after</h3><p>Traces, metrics, flags. LangSmith keeps them.</p></div><div class="card "><div class="k">Day 3</div><h3>Survive</h3><p>Retries, fallbacks, limits, guards, redaction.</p></div><div class="card hot"><div class="k">Day 4</div><h3>Ask a person</h3><p>Pause before what cannot be undone. Then the checklist.</p></div></div><div class="ex-strip" style="margin-top:22px"><span class="lbl">Homework</span> <b>Get it ready for launch</b>: five tasks, one per idea. <span class="lbl" style="margin-left:18px">Next week</span> <b>Voice agents</b>: the helper learns to talk</div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+</div><!-- /deck-stage -->
+</div><!-- /deck-viewport -->
+
+<div class="deck-controls">
+  <button id="btn-prev" aria-label="Previous">&larr;</button>
+  <span id="counter">01 / 15</span>
+  <button id="btn-next" aria-label="Next">&rarr;</button>
+  <button id="btn-theme">Theme (T)</button>
+  <button id="btn-notes">Questions (Q)</button>
+  <button id="btn-full">Full (F)</button>
+</div>
+<div class="notes-panel" id="notes-panel"></div>
+
+<script src="../assets/js/deck.js"></script>
+</body>
+</html>

@@ -83,31 +83,29 @@
         <a class="btn colab" href="https://colab.research.google.com/github/AjaySharma78/Advgenai/blob/main/week-5/class-3.ipynb" data-colab="week-5/class-3.ipynb" target="_blank" rel="noopener">▶ Open in Colab</a>
       </div>
     </article>
-    <article class="day locked" aria-disabled="true">
-      <span class="soon">Coming soon</span>
+    <article class="day ready">
       <div class="num"><small>Day</small><b>4</b><span class="mode">build</span></div>
       <div>
         <h3>Human in the loop, and the launch</h3>
-        <p class="blurb">Some actions need a person to say yes. The agent pauses before them, a person approves, edits or rejects, and the run carries on. Then the launch checklist for the campus helper, with Days 1 to 3 together.</p>
-        <ul class="leave"><li>Pause an agent before a risky tool call, and resume it</li><li>Approve, edit or reject an action</li><li>Run the launch checklist on your own agent</li></ul>
+        <p class="blurb">First a tour of LangSmith: read the helper's traces, filter by tags and metadata, and watch a LangGraph graph (with an agent nested inside a node) as runs. Then the last defence: the agent pauses before paying a fee or emailing a teacher, a person approves, edits or rejects, and the run carries on. An approval policy keeps people from rubber-stamping, and the launch checklist puts Days 1 to 4 together: GO or NO GO.</p>
+        <ul class="leave"><li>Read a trace in LangSmith, and see the agent as a graph</li><li>Pause before a risky tool call; approve, edit or reject; resume</li><li>Run the launch checklist on your own agent</li></ul>
         <div class="meta"><span>90 min</span><span>deck + notebook</span></div>
       </div>
       <div class="actions">
-        <span class="btn deck off" aria-disabled="true">Open deck →</span>
-        <span class="btn colab off" aria-disabled="true">▶ Open in Colab</span>
+        <a class="btn deck" href="class-4.html">Open deck →</a>
+        <a class="btn colab" href="https://colab.research.google.com/github/AjaySharma78/Advgenai/blob/main/week-5/class-4.ipynb" data-colab="week-5/class-4.ipynb" target="_blank" rel="noopener">▶ Open in Colab</a>
       </div>
     </article>
-    <article class="day locked" aria-disabled="true">
-      <span class="soon">Coming soon</span>
+    <article class="day ready">
       <div class="num"><small>Week</small><b>HW</b><span class="mode">practice</span></div>
       <div>
         <h3>Assignment: get it ready for launch</h3>
-        <p class="blurb">Five short tasks, one for each idea of the week.</p>
+        <p class="blurb">Five short tasks, one for each idea of the week: eval cases from real failures, a trace read by code, a flaky tool made safe to retry, permissions and redaction on grades, and an approval policy with your launch memo.</p>
         <ul class="leave"><li>Grow the eval set from real failures</li><li>Trace, harden and gate your own agent</li></ul>
         <div class="meta"><span>60 min</span><span>notebook</span></div>
       </div>
       <div class="actions">
-        <span class="btn colab off" aria-disabled="true">▶ Open in Colab</span>
+        <a class="btn colab" href="https://colab.research.google.com/github/AjaySharma78/Advgenai/blob/main/week-5/assignment.ipynb" data-colab="week-5/assignment.ipynb" target="_blank" rel="noopener">▶ Open in Colab</a>
       </div>
     </article>
   </div>
@@ -140,7 +138,11 @@
     </section>
     <section class="rc">
       <h3><small>Day 4</small>Human in the loop</h3>
-      <dl><dt>Coming soon</dt><dd>Approve, edit or reject, and the launch checklist.</dd></dl>
+      <dl>
+        <dt>What we build</dt><dd>A LangSmith tour of the helper's traces and a small LangGraph front desk; a helper that pauses before paying or emailing; an approval policy; and a launch checklist that says GO or NO GO.</dd>
+        <dt>Blocks used</dt><dd>LangSmith (tags, metadata, threads), <code>StateGraph</code>, <code>HumanInTheLoopMiddleware</code> with <code>allowed_decisions</code> and <code>when</code>, <code>InMemorySaver</code>, <code>Command(resume=...)</code>.</dd>
+        <dt>What you learn</dt><dd>Runs and traces in LangSmith; the agent as a graph; read vs write tools; approve, edit, reject, respond; approval fatigue; a launch checklist in code.</dd>
+      </dl>
     </section>
   </div>
 
@@ -157,7 +159,7 @@
     <section class="box blue">
       <h3>Before you start</h3>
       <ol>
-        <li><b>Groq</b> (<b>console.groq.com</b> → API Keys) as <code>GROQ_API_KEY</code>. Days 1 to 3 need no other key and no GPU (LangSmith on Day 2 is optional): the tools use small built-in data.</li>
+        <li><b>Groq</b> (<b>console.groq.com</b> → API Keys) as <code>GROQ_API_KEY</code>. Days 1 to 3 need no other key and no GPU (LangSmith on Day 2 is optional): the tools use small built-in data. Day 4 also needs a free <b>LangSmith</b> key (<b>smith.langchain.com</b> → Settings → API Keys) as <code>LANGSMITH_API_KEY</code>.</li>
         <li>In Colab, click the 🔑 <b>Secrets</b> icon, add the key with the name above, and switch <b>Notebook access</b> on.</li>
         <li>Speed limits: an eval suite runs the agent many times, and Groq allows about 8,000 tokens a minute per model. The notebooks wait and try again by themselves (<code>max_retries=10</code>), so a suite may pause. If a cell still ends with <code>RateLimitError</code>, wait a minute and run it again.</li>
         <li>Open the deck to follow along (arrow keys, <code>F</code> fullscreen, <code>T</code> chalkboard), and run the notebook in Colab from top to bottom.</li>
@@ -169,7 +171,7 @@
     <a class="btn plain" href="../week-4/index.html">← week 4</a>
     <span class="btn plain off" aria-disabled="true">Next: week 6 · Voice agents →</span>
   </nav>
-  <p class="foot">Days 1 to 3 are open. Day 4 and the assignment are coming soon ✎</p>
+  <p class="foot">Days 1 to 4 and the assignment are open ✎</p>
 </div>
 <script src="../assets/js/site.js"></script>
 </body>

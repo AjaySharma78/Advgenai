@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en" data-week="6">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 6 · Voice agents · Advgenai</title>
+<meta name="description" content="Week 6: voice agents. Four days: the voice loop, turn-taking and speed, a live agent in Pipecat, and fine-tuning with LoRA.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Patrick+Hand&family=Caveat:wght@500;700&family=Architects+Daughter&family=Gloria+Hallelujah&family=Gochi+Hand&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="stylesheet" href="../assets/css/themes.css">
+<script>try{if(localStorage.getItem("deck-theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
+</head>
+<body>
+<!-- makes the doodles' lines look hand-drawn -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <filter id="rough" x="-5%" y="-5%" width="110%" height="110%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="7" result="noise"/>
+    <feDisplacementMap in="SourceGraphic" in2="noise" scale="4" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</defs></svg>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="../index.html"><span class="dot"></span>Advgenai</a>
+    <nav class="weeks-nav" aria-label="Weeks"><span class="label">week</span><a class="wpill" data-week="1" href="../week-1/index.html" title="Week 1 · Agent foundations">1</a><a class="wpill" data-week="2" href="../week-2/index.html" title="Week 2 · Design patterns">2</a><a class="wpill" data-week="3" href="../week-3/index.html" title="Week 3 · Context &amp; memory">3</a><a class="wpill" data-week="4" href="../week-4/index.html" title="Week 4 · Multi-agent">4</a><a class="wpill" data-week="5" href="../week-5/index.html" title="Week 5 · Production agents">5</a><a class="wpill cur" data-week="6" href="../week-6/index.html" title="Week 6 · Voice agents">6</a></nav>
+    <button class="theme" id="theme" type="button" aria-label="Switch between paper and chalkboard">☾ chalkboard</button>
+  </header>
+
+  <a class="back" href="../index.html">← all weeks</a>
+  <section class="hero small">
+    <div>
+      <p class="note">week 6 · four days · theme: the recording booth</p>
+      <h1><mark>Voice</mark> agents</h1>
+      <p class="lede">The campus helper learns to talk. Day 1 gives it ears and a mouth and times every step. Then it learns when you have finished speaking and how to answer sooner, goes live with your microphone in Pipecat, and on the last day you teach a small model a new habit with LoRA.</p>
+      <div class="stats">
+        <span class="stat"><b>4</b> days</span>
+        <span class="stat"><b>6</b> hours</span>
+        <span class="stat">Deepgram · LangChain · Pipecat · LoRA</span>
+      </div>
+    </div>
+    <svg class="doodle" viewBox="0 0 420 440" aria-hidden="true"><g filter="url(#rough)"><rect class="fill-y" x="160" y="24" width="100" height="190" rx="50"/><rect class="ink" x="160" y="24" width="100" height="190" rx="50"/><path class="ink" d="M160 84 H260 M160 120 H260 M160 156 H260" style="stroke-width:3"/><path class="ink" d="M118 160 Q118 266 210 266 Q302 266 302 160"/><path class="ink" d="M210 266 V350"/><rect class="fill-b" x="140" y="350" width="140" height="28" rx="12"/><rect class="ink" x="140" y="350" width="140" height="28" rx="12"/><path class="ink" d="M92 106 Q68 148 92 190"/><path class="ink" d="M60 82 Q22 148 60 214"/><path class="ink" d="M328 106 Q352 148 328 190"/><path class="ink" d="M360 82 Q398 148 360 214"/></g><text x="210" y="434" style="font-size:34px;text-anchor:middle" transform="rotate(-3 210 434)">can talk!</text></svg>
+  </section>
+
+  <h2 class="section"><span>Pick a day</span></h2>
+  <div class="days">
+    <article class="day ready">
+      <div class="num"><small>Day</small><b>1</b><span class="mode">code</span></div>
+      <div>
+        <h3>The voice loop: ears, brain, mouth</h3>
+        <p class="blurb">A voice agent is the agent you already have, with ears in front and a mouth behind. Turn the week's recorded questions into text with Deepgram Nova-3, answer them with the campus helper rewritten for the ear, speak the answer with Aura-2, and put a stopwatch on every stage. Then test the ears without a microphone, and talk to it yourself.</p>
+        <ul class="leave"><li>Turn speech into text and text into speech over plain HTTP</li><li>Write answers for the ear: short, plain, amounts said as words</li><li>Time each stage of the loop, and say which one to speed up first</li></ul>
+        <div class="meta"><span>90 min</span><span>deck + notebook</span></div>
+      </div>
+      <div class="actions">
+        <a class="btn deck" href="class-1.html">Open deck →</a>
+        <a class="btn colab" href="https://colab.research.google.com/github/AjaySharma78/Advgenai/blob/main/week-6/class-1.ipynb" data-colab="week-6/class-1.ipynb" target="_blank" rel="noopener">▶ Open in Colab</a>
+      </div>
+    </article>
+
+    <article class="day ready">
+      <div class="num"><small>Day</small><b>2</b><span class="mode">code</span></div>
+      <div>
+        <h3>Turns and speed: when to answer, and how to answer sooner</h3>
+        <p class="blurb">Two of the week's clips are traps: a student who pauses to think, and a student who asks two questions. Find speech and silence with a VAD you write yourself, see why no single silence timeout is right, watch Deepgram's live endpointing, and ask whether the words sound finished. Then stream the answer and speak the first sentence while the rest is still being written.</p>
+        <ul class="leave"><li>Find speech and silence in audio, and decide when a turn is over</li><li>Stream speech to text live, and read interim and final results</li><li>Cut the time to the first sound by speaking sentence by sentence</li></ul>
+        <div class="meta"><span>90 min</span><span>deck + notebook</span></div>
+      </div>
+      <div class="actions">
+        <a class="btn deck" href="class-2.html">Open deck →</a>
+        <a class="btn colab" href="https://colab.research.google.com/github/AjaySharma78/Advgenai/blob/main/week-6/class-2.ipynb" data-colab="week-6/class-2.ipynb" target="_blank" rel="noopener">▶ Open in Colab</a>
+      </div>
+    </article>
+
+    <article class="day ready">
+      <div class="num"><small>Day</small><b>3</b><span class="mode">build</span></div>
+      <div>
+        <h3>Live, in Pipecat: talk to the helper</h3>
+        <p class="blurb">Put the same LangChain helper into a real-time pipeline with Pipecat on your own laptop: Deepgram ears, Aura-2 mouth, Silero VAD and Smart Turn for turn-taking, interruptions that stop the helper mid-sentence, ids that survive being spoken, and a spoken yes before any fee is paid.</p>
+        <ul class="leave"><li>Run a live voice agent from your browser's microphone</li><li>Wrap a LangChain agent as a Pipecat processor, and handle interruptions</li><li>Ask for a spoken yes before a risky tool call</li></ul>
+        <div class="meta"><span>90 min</span><span>deck + starter project</span></div>
+      </div>
+      <div class="actions">
+        <a class="btn deck" href="class-3.html">Open deck →</a>
+        <a class="btn colab" href="https://github.com/AjaySharma78/Advgenai/tree/main/week-6/voice-agent" target="_blank" rel="noopener">⬇ Starter project</a>
+      </div>
+    </article>
+
+    <article class="day ready">
+      <div class="num"><small>Day</small><b>4</b><span class="mode">code</span></div>
+      <div>
+        <h3>Fine-tuning a small model with LoRA</h3>
+        <p class="blurb">When is fine-tuning the right tool, and when is a prompt enough? Teach a small open model (Qwen2.5 0.5B) to turn written answers into spoken ones: make the training data from the college's facts, train a LoRA adapter on Colab's free GPU in a few minutes, and grade it before and after with the same checks as Day 1.</p>
+        <ul class="leave"><li>Say when to prompt, when to retrieve and when to fine-tune</li><li>Explain LoRA: a small trainable add-on to a frozen model</li><li>Train, grade and save a LoRA adapter</li></ul>
+        <div class="meta"><span>90 min</span><span>deck + notebook (GPU)</span></div>
+      </div>
+      <div class="actions">
+        <a class="btn deck" href="class-4.html">Open deck →</a>
+        <a class="btn colab" href="https://colab.research.google.com/github/AjaySharma78/Advgenai/blob/main/week-6/class-4.ipynb" data-colab="week-6/class-4.ipynb" target="_blank" rel="noopener">▶ Open in Colab</a>
+      </div>
+    </article>
+
+    <article class="day ready">
+      <div class="num"><small>Week</small><b>HW</b><span class="mode">practice</span></div>
+      <div>
+        <h3>Assignment: make the helper ready to talk</h3>
+        <p class="blurb">Five short tasks, one for each idea of the week: ids that survive being spoken, a rule for the end of a turn, speaking sooner, a spoken yes before paying, and a voice launch check that says GO or NO GO.</p>
+        <ul class="leave"><li>Make ids, turns and confirmations safe by voice</li><li>Measure your voice agent before you launch it</li></ul>
+        <div class="meta"><span>60 min</span><span>notebook</span></div>
+      </div>
+      <div class="actions">
+        <a class="btn colab" href="https://colab.research.google.com/github/AjaySharma78/Advgenai/blob/main/week-6/assignment.ipynb" data-colab="week-6/assignment.ipynb" target="_blank" rel="noopener">▶ Open in Colab</a>
+      </div>
+    </article>
+  </div>
+
+  <h2 class="section"><span>What we build, day by day</span></h2>
+  <div class="recap">
+    <section class="rc">
+      <h3><small>Day 1</small>The voice loop</h3>
+      <dl>
+        <dt>What we build</dt><dd>transcribe(), speak() and voice_turn(): the campus helper as a cascade of ears, brain and mouth, with a stopwatch on each stage and a round-trip test for the ears.</dd>
+        <dt>Blocks used</dt><dd>Deepgram <code>/v1/listen</code> (Nova-3, keyterms) and <code>/v1/speak</code> (Aura-2) over <code>requests</code>, <code>create_agent</code>, a voice prompt and <code>for_speech()</code>.</dd>
+        <dt>What you learn</dt><dd>Samples and sample rate; cascade vs speech to speech; answers for the ear; first byte vs last byte; voice-to-voice latency.</dd>
+      </dl>
+    </section>
+    <section class="rc">
+      <h3><small>Day 2</small>Turns and speed</h3>
+      <dl>
+        <dt>What we build</dt><dd>An energy VAD, a silence endpointer, a live Deepgram stream, a "sounds finished?" check, and an agent that speaks sentence by sentence.</dd>
+        <dt>Blocks used</dt><dd>numpy frames, a Deepgram websocket (<code>endpointing</code>, <code>utterance_end_ms</code>, interim results), <code>agent.stream(stream_mode="messages")</code>.</dd>
+        <dt>What you learn</dt><dd>VAD vs endpointing vs turn detection; the cost of waiting; time to first audio; the latency budget, model by model.</dd>
+      </dl>
+    </section>
+    <section class="rc">
+      <h3><small>Day 3</small>Live, in Pipecat</h3>
+      <dl>
+        <dt>What we build</dt><dd>A live voice helper in the browser: the pipeline, our LangChain agent as a processor, interruptions, voice-safe ids and a spoken confirmation before paying.</dd>
+        <dt>Blocks used</dt><dd>Pipecat pipeline and runner, SmallWebRTC, <code>DeepgramSTTService</code>, <code>DeepgramTTSService</code>, Silero VAD, Smart Turn, <code>HumanInTheLoopMiddleware</code>.</dd>
+        <dt>What you learn</dt><dd>Frames and processors; barge-in and what the helper heard of its own answer; metrics per service; confirmation by voice.</dd>
+      </dl>
+    </section>
+    <section class="rc">
+      <h3><small>Day 4</small>Fine-tuning with LoRA</h3>
+      <dl>
+        <dt>What we build</dt><dd>A LoRA adapter that teaches Qwen2.5 0.5B to turn written answers into spoken ones, graded before and after.</dd>
+        <dt>Blocks used</dt><dd><code>transformers</code>, <code>peft</code> (<code>LoraConfig</code>, <code>get_peft_model</code>), a plain PyTorch training loop, Day 1's graders.</dd>
+        <dt>What you learn</dt><dd>Prompt vs retrieval vs fine-tuning; rank, alpha and target modules; masking the prompt; why the adapter is only a few MB.</dd>
+      </dl>
+    </section>
+  </div>
+
+  <div class="cols">
+    <section class="box green">
+      <h3>By the end of the week you have</h3>
+      <ul class="tick">
+        <li>A <b>voice loop</b> you built by hand, and the numbers that say where its time goes</li>
+        <li>A helper that knows <b>when you have finished</b>, and starts answering sooner</li>
+        <li>A <b>live voice agent</b> you can interrupt, that asks for a spoken yes before paying</li>
+        <li>A small model <b>fine-tuned with LoRA</b>, and a way to tell if it got better</li>
+      </ul>
+    </section>
+    <section class="box blue">
+      <h3>Before you start</h3>
+      <ol>
+        <li><b>Groq</b> (<b>console.groq.com</b> → API Keys) as <code>GROQ_API_KEY</code>, as in every week.</li>
+        <li><b>Deepgram</b> (<b>console.deepgram.com</b> → API Keys) as <code>DEEPGRAM_API_KEY</code>: the ears and the mouth. A new account gets $200 of free credit; the whole week uses well under $1.</li>
+        <li>In Colab, click the 🔑 <b>Secrets</b> icon, add both keys, and switch <b>Notebook access</b> on. Bring <b>headphones</b>: the notebooks talk.</li>
+        <li><b>Day 3 runs on your laptop</b>, not in Colab: install Python 3.11 or newer and <b>uv</b> before class, then follow the starter project's README. Day 4 needs a free Colab <b>T4 GPU</b> (Runtime → Change runtime type).</li>
+      </ol>
+    </section>
+  </div>
+
+  <nav class="wnav" aria-label="Week navigation">
+    <a class="btn plain" href="../week-5/index.html">← week 5</a>
+    <a class="btn plain" href="../index.html">All weeks →</a>
+  </nav>
+  <p class="foot">Days 1 to 4 and the assignment are open ✎</p>
+</div>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

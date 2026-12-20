@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en" data-week="6">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 6 · Day 4: Fine-tuning with LoRA (recording booth)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Patrick+Hand&family=Caveat:wght@500;700&family=Architects+Daughter&family=Gochi+Hand&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/deck.css">
+<link rel="stylesheet" href="../assets/css/sketch.css">
+<link rel="stylesheet" href="../assets/css/themes.css">
+<style>h2 + .code, h2 + div > .code { margin-top: 30px; }  /* air between a heading and a code block */
+#notes-panel, #btn-notes { display: none !important; }  /* the Q&A notes live in the presenter deck only */</style>
+</head>
+<body>
+
+<!-- shared arrowheads for every diagram -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker>
+    <marker id="arrow-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent-line)"/></marker>
+    <!-- makes lines and boxes look hand-drawn -->
+    <filter id="rough" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="7" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="4" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+</svg>
+
+<div class="progress"></div>
+<div class="deck-viewport">
+<div class="deck-stage">
+
+<!-- ============ 01 ============ -->
+<section class="slide grid-bg title-slide">
+  <div class="meta-left"><span class="dot"></span>Week 6 · Day 4</div>
+  <div class="title-meta-right">90 min · You build</div>
+  <div class="geo"><svg class="doodle" viewBox="0 0 420 440" aria-hidden="true"><g filter="url(#rough)"><rect class="fill-y" x="160" y="24" width="100" height="190" rx="50"/><rect class="ink" x="160" y="24" width="100" height="190" rx="50"/><path class="ink" d="M160 84 H260 M160 120 H260 M160 156 H260" style="stroke-width:3"/><path class="ink" d="M118 160 Q118 266 210 266 Q302 266 302 160"/><path class="ink" d="M210 266 V350"/><rect class="fill-b" x="140" y="350" width="140" height="28" rx="12"/><rect class="ink" x="140" y="350" width="140" height="28" rx="12"/><path class="ink" d="M92 106 Q68 148 92 190"/><path class="ink" d="M60 82 Q22 148 60 214"/><path class="ink" d="M328 106 Q352 148 328 190"/><path class="ink" d="M360 82 Q398 148 360 214"/></g><text x="210" y="434" style="font-size:34px;text-anchor:middle" transform="rotate(-3 210 434)">last class!</text></svg></div>
+  <div class="pad">
+    <div class="eyebrow">Advanced Generative AI</div>
+    <h1>Teach a small model<br>a <em>new habit</em></h1>
+    <p class="lede">Week 6, last day: fine-tune a half-billion-parameter model with LoRA, so it turns written answers into spoken ones.</p>
+  </div>
+  <div class="side-block"><div class="label">Today</div><p>When to fine-tune.<br>LoRA, by hand.<br>Before and after.</p></div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 02 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>The week</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Week 6 · voice agents</div>
+    <h2>Four days, <em>one</em> talking helper</h2>
+    <div class="cards cols-4" style="margin-top:24px"><div class="card "><div class="k">Day 1</div><h3>The loop, by hand</h3><p>Speech to text, the agent, text to speech. Time every step.</p></div><div class="card "><div class="k">Day 2</div><h3>Turns and speed</h3><p>When has the student finished? Start speaking before the answer is done.</p></div><div class="card "><div class="k">Day 3</div><h3>Live, in Pipecat</h3><p>Your microphone, interruptions, and a spoken "yes" before paying.</p></div><div class="card hot"><div class="k">Day 4</div><h3>Fine-tuning</h3><p>Teach a small model a new habit with LoRA.</p></div></div><div class="ex-strip" style="margin-top:22px"><span class="lbl">Today</span> No keys, no cloud model. A free <b>T4 GPU</b> in Colab: Runtime → Change runtime type → T4 GPU.</div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 03 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>When</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 1 · prompt, retrieval or fine-tune?</div>
+    <h2>Fine-tune for <em>behaviour</em>, not facts</h2>
+    <table class="tbl"><tr><th>The problem</th><th>Try first</th><th class="acc">Fine-tune when</th></tr><tr><td>It does not know your <b>facts</b></td><td>tools, retrieval (Weeks 3, 4)</td><td>almost never: facts change</td></tr><tr><td>Wrong <b>shape or style</b></td><td>a clear prompt, with examples</td><td>the prompt is long and it still slips</td></tr><tr><td>One <b>narrow task</b>, very often</td><td>a big model with a prompt</td><td>a small model would be faster, cheaper, local</td></tr></table><div class="takeaway"><span class="lbl">Rule</span><span>A fact in the weights cannot be updated, checked or cited. Keep facts in <b>tools</b>; train a <b>habit</b>.</span></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 04 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>The task</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Parts 2 and 3 · the task</div>
+    <h2>Written for the eye, <em>said</em> for the ear</h2>
+    <div class="code" style="font-size:21px;padding:26px 64px;margin-top:22px"><span class="c"># written: what a chatbot shows on a screen</span>
+| Fee     | Amount | When to pay |
+| lab fee | Rs 800 | 15 January  |
+
+<span class="c"># spoken: what the helper should say</span>
+<span class="k">The lab fee is 800 rupees, and you pay it by 15 January.</span></div><div class="cards cols-3" style="margin-top:24px"><div class="card "><div class="k">Qwen2.5 0.5B</div><h3>494 million weights</h3><p>Runs on a laptop or a free T4. The brain all week has about 120 billion.</p></div><div class="card hot"><div class="k">for_speech()</div><h3>Why not code?</h3><p>Code can strip a <code>**</code>. It cannot turn a table into a sentence.</p></div><div class="card "><div class="k">graders</div><h3>speakable() + keeps_facts()</h3><p>Plain and short, and every number, date and name still there.</p></div></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 05 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>The data</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 3 · the training data</div>
+    <h2><em>164</em> pairs, made from the facts</h2>
+    <div class="cards cols-3" style="margin-top:24px"><div class="card "><div class="k">written</div><h3>Five styles</h3><p>Bold, bullets, a table, an emoji, a long chatty paragraph.</p></div><div class="card "><div class="k">spoken</div><h3>One answer</h3><p>One or two plain sentences. Amounts in rupees.</p></div><div class="card hot"><div class="k">80 / 20</div><h3>Split</h3><p>131 pairs to train on. 33 held back, never trained on.</p></div></div><div class="ex-strip" style="margin-top:22px"><span class="lbl">Copy, don't remember</span> Random students, days and sums in the pairs: the model must <b>copy</b> facts from its input, not learn them.</div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 06 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Before</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 4 · the base model, a careful prompt</div>
+    <h2>The prompt <em>asks</em>. The small model <em>slips</em>.</h2>
+    <div class="code" style="font-size:19px;padding:26px 64px;margin-top:22px"><span class="c"># FAIL a list</span>
+Got it! Here are the details:  - Book Title: Computer Networks  - Author: Shelly Thompson ...
+<span class="c"># FAIL 'Rs' (say rupees)</span>
+... You have already paid Rs 600 so far.
+<span class="c"># FAIL lost a fact: 17 December</span>
+The Maths exam was scheduled for 17th December.</div><div class="takeaway"><span class="lbl">Before</span><span>About <b>10 to 30%</b> of the test pass (8 of 33 in our run). A habit the prompt cannot hold: the case for fine-tuning.</span></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 07 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>LoRA</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 5 · the idea</div>
+    <h2>Freeze W. Train a <em>small</em> B × A.</h2>
+    <svg class="diagram" viewBox="0 0 1760 330" style="margin-top:20px">
+  <rect class="box-soft" x="40" y="20" width="280" height="280"/>
+  <text class="tx-l" x="180" y="150" style="font-size:44px;text-anchor:middle">W</text>
+  <text class="tx-s" x="180" y="200" style="text-anchor:middle">896 × 896, frozen</text>
+  <text class="tx-lbl" x="180" y="250" style="text-anchor:middle">802,816 numbers</text>
+  <text class="tx-l" x="420" y="175" style="font-size:56px;text-anchor:middle">+</text>
+  <rect class="box-acc" x="520" y="20" width="44" height="280"/>
+  <text class="tx-l" x="542" y="330" style="font-size:30px;text-anchor:middle">B</text>
+  <text class="tx-l" x="612" y="175" style="font-size:44px;text-anchor:middle">×</text>
+  <rect class="box-acc" x="660" y="138" width="280" height="44"/>
+  <text class="tx-l" x="800" y="230" style="font-size:30px;text-anchor:middle">A</text>
+  <text class="tx-s" x="1000" y="120" style="text-anchor:start">B: 896 × 8 and A: 8 × 896, trained</text>
+  <text class="tx-lbl" x="1000" y="175" style="text-anchor:start">14,336 numbers: 1.8% of W</text>
+  <text class="tx-s" x="1000" y="230" style="text-anchor:start">B starts at zero: at first, nothing changes</text>
+</svg><div class="ex-strip" style="margin-top:22px"><span class="lbl">Output</span> <code>W·x + (alpha / r) · B·A·x</code>. Rank <b>r</b> is the thin side of B and A; <b>alpha / r</b> scales their change.</div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 08 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>TODO 1</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 5 · TODO 1 · LoraConfig</div>
+    <h2>One config, <em>0.22%</em> trainable</h2>
+    <div class="code" style="font-size:20px;padding:26px 64px;margin-top:22px">config = LoraConfig(r=___,                                       <span class="c"># the rank: 8</span>
+                    lora_alpha=___,                              <span class="c"># usually twice r: 16</span>
+                    target_modules=[___],                        <span class="c"># q_proj, k_proj, v_proj, o_proj</span>
+                    lora_dropout=0.05, task_type="CAUSAL_LM")    
+model = get_peft_model(model, config)                            <span class="c"># freezes W, adds B and A</span></div><div class="cards cols-3" style="margin-top:24px"><div class="card "><div class="k">r</div><h3>Rank</h3><p>How much the change can express. 8 is a common start.</p></div><div class="card "><div class="k">alpha</div><h3>Scale</h3><p>alpha / r multiplies the change. Twice r is common.</p></div><div class="card hot"><div class="k">1,081,344</div><h3>Trainable</h3><p>of 494,032,768 weights. The optimizer only keeps these.</p></div></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 09 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>TODO 2</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 6 · TODO 2 · mask the prompt</div>
+    <h2>Learn the <em>answer</em>, not the question</h2>
+    <svg class="diagram" viewBox="0 0 1760 190" style="margin-top:22px">
+  <text class="tx-s" x="0" y="62" style="text-anchor:start">input_ids</text>
+  <rect class="box-soft" x="200" y="20" width="430" height="64"/><text class="tx-s" x="415" y="62" style="text-anchor:middle">system prompt</text>
+  <rect class="box-soft" x="640" y="20" width="560" height="64"/><text class="tx-s" x="920" y="62" style="text-anchor:middle">user: **Lab fee:** Rs 800 ...</text>
+  <rect class="box-acc" x="1210" y="20" width="550" height="64"/><text class="tx-s" x="1485" y="62" style="text-anchor:middle">The lab fee is 800 rupees ...</text>
+  <text class="tx-s" x="0" y="152" style="text-anchor:start">labels</text>
+  <rect class="box" x="200" y="110" width="1000" height="64"/><text class="tx-s" x="700" y="152" style="text-anchor:middle">-100  -100  -100  ...  (skipped by the loss)</text>
+  <rect class="box-acc" x="1210" y="110" width="550" height="64"/><text class="tx-s" x="1485" y="152" style="text-anchor:middle">The lab fee is 800 rupees ...</text>
+</svg><div class="code" style="font-size:21px;padding:22px 28px;margin-top:22px">labels = [___] * len(prompt_ids) + full_ids[___:]    <span class="c"># -100 for the prompt; the answer as it is</span></div><div class="takeaway"><span class="lbl">Why</span><span>Without the mask, most of the loss is about <b>repeating our prompt</b>, and little is about the spoken answer.</span></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 10 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>TODO 3</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 7 · TODO 3 · the training loop</div>
+    <h2>Forward, backward, <em>step</em></h2>
+    <div class="code" style="font-size:20px;padding:22px 28px;margin-top:22px">loss = model(input_ids=..., attention_mask=..., labels=___).loss    <span class="c"># forward: how wrong?</span>
+scaler.scale(loss).___()                                            <span class="c"># backward: which way to nudge</span>
+scaler.step(___)                                                    <span class="c"># step: nudge B and A</span>
+optimizer.zero_grad()                                               <span class="c"># forget this batch</span></div><div class="cards cols-3" style="margin-top:24px"><div class="card "><div class="k">epoch 1</div><h3>loss 0.85</h3><p>Three passes over 131 pairs, 8 at a time.</p></div><div class="card hot"><div class="k">epoch 3</div><h3>loss 0.06</h3><p>It has learned the habit on the training pairs.</p></div><div class="card "><div class="k">time</div><h3>about 1 minute</h3><p>On a GPU. autocast runs the maths in 16-bit.</p></div></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 11 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>After</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 8 · the same test again</div>
+    <h2>From <em>1 in 4</em> to <em>9 in 10</em></h2>
+    <table class="tbl"><tr><th></th><th>Before</th><th class="acc">After</th></tr><tr><td>Same prompt, same 33 test pairs</td><td>10 to 30% pass</td><td><b>90 to 100%</b> pass</td></tr><tr><td>Markdown, lists, <code>Rs</code></td><td>often</td><td>almost never</td></tr><tr><td>Facts kept</td><td>sometimes changed</td><td>kept, on facts like the training data</td></tr></table><div class="ex-strip" style="margin-top:22px"><span class="lbl">Read the numbers</span> On a fee it never saw, one run said <code>Rs 12,000</code> → <b>"1,200 rupees"</b>. A tuned model is still a model: keep the checks in code.</div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 12 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Classwork 1</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Classwork 1 · build it yourself · about 8 minutes</div>
+    <h2>How big must the <em>rank</em> be?</h2>
+    <div style="margin-top:10px"><div class="num-row" style="padding:12px 0"><div class="n" style="font-size:36px;width:56px">1</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:28px"><code>try_rank(r)</code>: a fresh model, <code>LoraConfig(r=r, lora_alpha=2 * r, ...)</code>.</div></div><div class="num-row" style="padding:12px 0"><div class="n" style="font-size:36px;width:56px">2</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:28px">Count trainable weights, time <code>train()</code>, <code>score(m, TEST, show=0)</code>.</div></div><div class="num-row" style="padding:12px 0"><div class="n" style="font-size:36px;width:56px">3</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:28px">Return the three numbers; <code>del</code> the model to free the GPU.</div></div><div class="num-row" style="padding:12px 0"><div class="n" style="font-size:36px;width:56px">4</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:28px">Compare <code>r=1</code> and <code>r=16</code>.</div></div></div><div class="takeaway"><span class="lbl">Done when</span><span>you can say, with your own numbers, how small a rank is <b>too</b> small, and whether 16 beat Part 8's 8.</span></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 13 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Save</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 9 · save, load, merge</div>
+    <h2>A few <em>MB</em>, not a whole model</h2>
+    <div class="cards cols-3" style="margin-top:24px"><div class="card hot"><div class="k">adapter</div><h3>4.4 MB</h3><p>Just B and A: <code>model.save_pretrained("speech-lora")</code>.</p></div><div class="card "><div class="k">base model</div><h3>2.0 GB</h3><p>Shared: one base model, many adapters (per task, per customer).</p></div><div class="card "><div class="k">merge</div><h3>merge_and_unload()</h3><p>Folds B×A into W: a plain model again, no extra cost per word.</p></div></div><div class="ex-strip" style="margin-top:22px"><span class="lbl">Load</span> <code>PeftModel.from_pretrained(fresh_model(), "speech-lora")</code> adds the adapter to a fresh copy.</div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 14 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Classwork 2</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Classwork 2 · build it yourself · about 10 minutes</div>
+    <h2>A new <em>house rule</em></h2>
+    <div style="margin-top:10px"><div class="num-row" style="padding:12px 0"><div class="n" style="font-size:36px;width:56px">1</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:28px"><code>say_date()</code>: "17 December" → "the 17th of December".</div></div><div class="num-row" style="padding:12px 0"><div class="n" style="font-size:36px;width:56px">2</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:28px"><code>DATED</code>: apply it to every spoken answer <b>and</b> its facts.</div></div><div class="num-row" style="padding:12px 0"><div class="n" style="font-size:36px;width:56px">3</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:28px">Train a fresh model on <code>DATED_TRAIN</code>.</div></div><div class="num-row" style="padding:12px 0"><div class="n" style="font-size:36px;width:56px">4</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:28px"><code>dated_score</code>: score it on the test pairs with a date.</div></div></div><div class="takeaway"><span class="lbl">The point</span><span>In fine-tuning the <b>data is the specification</b>. Change the examples, and the habit follows.</span></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 15 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>In real projects</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Beyond today</div>
+    <h2>The same steps, <em>with tools</em></h2>
+    <div class="cards cols-4" style="margin-top:24px"><div class="card "><div class="k">TRL</div><h3>SFTTrainer</h3><p>Hugging Face's trainer: the loop, the mask and the batching, in a few lines.</p></div><div class="card "><div class="k">Unsloth</div><h3>Faster, smaller</h3><p>The same LoRA, about twice as fast, with less memory.</p></div><div class="card "><div class="k">QLoRA</div><h3>Bigger models</h3><p>The frozen W in 4-bit: tune a 7B or 8B model on one GPU.</p></div><div class="card hot"><div class="k">Where</div><h3>In the loop</h3><p>Between the brain and the mouth (Day 3), on your own GPU or device.</p></div></div><div class="takeaway"><span class="lbl">Today</span><span>We wrote the loop by hand so the libraries hold no surprises. Their versions change; the four steps do not.</span></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 16 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Six weeks</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">The course, done</div>
+    <h2>From one call to a helper that <em>talks</em></h2>
+    <div class="cards cols-3" style="margin-top:16px"><div class="card "><div class="k">Week 1</div><h3>Agent foundations</h3><p>From one LLM call to an agent with tools, state and limits.</p></div><div class="card "><div class="k">Week 2</div><h3>Design patterns</h3><p>Routing, workers, an evaluator loop, guardrails.</p></div><div class="card "><div class="k">Week 3</div><h3>Context and memory</h3><p>What the model sees, what it remembers, agentic RAG, MCP.</p></div><div class="card "><div class="k">Week 4</div><h3>Multi-agent</h3><p>Supervisors, handoffs, contracts, and when not to.</p></div><div class="card "><div class="k">Week 5</div><h3>Production</h3><p>Evals, traces, reliability, safety, a person in the loop.</p></div><div class="card hot"><div class="k">Week 6</div><h3>Voice</h3><p>Ears and a mouth, turns and speed, live in Pipecat, LoRA.</p></div></div><div class="ex-strip" style="margin-top:16px"><span class="lbl">Homework</span> <code>assignment.ipynb</code>: make the helper ready to talk. Then keep building.</div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+</div><!-- /deck-stage -->
+</div><!-- /deck-viewport -->
+
+<div class="deck-controls">
+  <button id="btn-prev" aria-label="Previous">&larr;</button>
+  <span id="counter">01 / 16</span>
+  <button id="btn-next" aria-label="Next">&rarr;</button>
+  <button id="btn-theme">Theme (T)</button>
+  <button id="btn-notes">Questions (Q)</button>
+  <button id="btn-full">Full (F)</button>
+</div>
+<div class="notes-panel" id="notes-panel"></div>
+
+<script src="../assets/js/deck.js"></script>
+</body>
+</html>

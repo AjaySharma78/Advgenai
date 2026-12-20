@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en" data-week="6">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 6 · Day 3: Live, in Pipecat (recording booth)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Patrick+Hand&family=Caveat:wght@500;700&family=Architects+Daughter&family=Gochi+Hand&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/deck.css">
+<link rel="stylesheet" href="../assets/css/sketch.css">
+<link rel="stylesheet" href="../assets/css/themes.css">
+<style>h2 + .code, h2 + div > .code { margin-top: 30px; }  /* air between a heading and a code block */
+#notes-panel, #btn-notes { display: none !important; }  /* the Q&A notes live in the presenter deck only */</style>
+</head>
+<body>
+
+<!-- shared arrowheads for every diagram -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker>
+    <marker id="arrow-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent-line)"/></marker>
+    <!-- makes lines and boxes look hand-drawn -->
+    <filter id="rough" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="7" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="4" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+</svg>
+
+<div class="progress"></div>
+<div class="deck-viewport">
+<div class="deck-stage">
+
+<!-- ============ 01 ============ -->
+<section class="slide grid-bg title-slide">
+  <div class="meta-left"><span class="dot"></span>Week 6 · Day 3</div>
+  <div class="title-meta-right">90 min · On your laptop</div>
+  <div class="geo"><svg class="doodle" viewBox="0 0 420 440" aria-hidden="true"><g filter="url(#rough)"><rect class="fill-y" x="160" y="24" width="100" height="190" rx="50"/><rect class="ink" x="160" y="24" width="100" height="190" rx="50"/><path class="ink" d="M160 84 H260 M160 120 H260 M160 156 H260" style="stroke-width:3"/><path class="ink" d="M118 160 Q118 266 210 266 Q302 266 302 160"/><path class="ink" d="M210 266 V350"/><rect class="fill-b" x="140" y="350" width="140" height="28" rx="12"/><rect class="ink" x="140" y="350" width="140" height="28" rx="12"/><path class="ink" d="M92 106 Q68 148 92 190"/><path class="ink" d="M60 82 Q22 148 60 214"/><path class="ink" d="M328 106 Q352 148 328 190"/><path class="ink" d="M360 82 Q398 148 360 214"/></g><text x="210" y="434" style="font-size:34px;text-anchor:middle" transform="rotate(-3 210 434)">live!</text></svg></div>
+  <div class="pad">
+    <div class="eyebrow">Advanced Generative AI</div>
+    <h1>The helper<br>goes <em>live</em></h1>
+    <p class="lede">Week 6, Day 3. The same helper, in a real-time pipeline: your microphone, interruptions, a smarter end of turn, and a spoken yes before paying.</p>
+  </div>
+  <div class="side-block"><div class="label">Today</div><p>Frames, a pipeline,<br>barge-in, Smart Turn,<br>a spoken yes.</p></div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 02 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>From clips to live</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Day 3 · what changes</div>
+    <h2>Three things at <em>once</em></h2>
+    <div class="cards cols-3" style="margin-top:24px"><div class="card hot"><div class="k">Days 1 and 2</div><h3>One clip at a time</h3><p>Record, then transcribe, then think, then speak. Each step waits for the last.</p></div><div class="card "><div class="k">Live</div><h3>A stream that never stops</h3><p>The microphone keeps sending audio while the helper thinks and while it talks.</p></div><div class="card "><div class="k">Pipecat</div><h3>Does the plumbing</h3><p>Open-source Python framework: streaming ears and mouth, VAD, turn-taking, interruptions, metrics.</p></div></div><div class="takeaway"><span class="lbl">Same brain</span><span>Pipecat does the ears, the mouth and the turns. The brain is still <b>our LangChain agent</b>, tools, prompt and all.</span></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 03 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Setup check</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">First 10 minutes · everyone</div>
+    <h2>Hear the finished bot <em>first</em></h2>
+    <div style="margin-top:10px"><div class="num-row" style="padding:12px 0"><div class="n" style="font-size:36px;width:56px">1</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:28px"><code>cd week-6/voice-agent</code>, then <code>uv run check_setup.py</code>: every line says PASS.</div></div><div class="num-row" style="padding:12px 0"><div class="n" style="font-size:36px;width:56px">2</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:28px"><code>uv run bot_solution.py</code>, wait for <b>Bot ready!</b></div></div><div class="num-row" style="padding:12px 0"><div class="n" style="font-size:36px;width:56px">3</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:28px">Open <code>http://localhost:7860/client</code> in Chrome, allow the microphone, click <b>Connect</b>.</div></div><div class="num-row" style="padding:12px 0"><div class="n" style="font-size:36px;width:56px">4</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:28px">Put your headphones on and ask: <i>"When is the lab fee due?"</i></div></div></div><div class="takeaway"><span class="lbl">Then</span><span>Ctrl+C, open <code>bot.py</code>: the same file with blanks, TODO 1 to 6 in the order of these slides.</span></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 04 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Frames</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 1 · how Pipecat thinks</div>
+    <h2>Everything is a <em>frame</em></h2>
+    <table class="tbl"><tr><th>Frame</th><th>Carries</th><th class="acc">Made by</th></tr><tr><td><code>InputAudioRawFrame</code></td><td>20 ms of your microphone</td><td>the transport</td></tr><tr><td><code>TranscriptionFrame</code></td><td>the words you said</td><td>Deepgram STT</td></tr><tr><td><code>LLMContextFrame</code></td><td>the whole conversation: <b>your turn is over</b></td><td>the user aggregator</td></tr><tr><td><code>LLMTextFrame</code></td><td>a piece of the answer</td><td><b>our agent</b></td></tr><tr><td><code>TTSAudioRawFrame</code></td><td>a piece of the helper's voice</td><td>Deepgram TTS</td></tr><tr><td><code>InterruptionFrame</code></td><td>stop talking, now</td><td>the user aggregator</td></tr></table><div class="ex-strip" style="margin-top:22px"><span class="lbl">A processor</span> gets a frame, does its one job, pushes frames on. A pipeline is a list of processors.</div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 05 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>The pipeline</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 1 · TODO 1 · 3 blanks</div>
+    <h2>Seven steps, <em>neighbours only</em></h2>
+    <svg class="diagram" viewBox="0 0 1760 300" style="margin-top:26px">
+  <rect class="box-soft" x="0" y="40" width="200" height="110"/><text class="tx-l" x="100" y="90" style="font-size:26px;text-anchor:middle">transport</text><text class="tx-s" x="100" y="128" style="text-anchor:middle">input</text>
+  <line class="line" x1="200" y1="95" x2="240" y2="95" marker-end="url(#arrow)"/>
+  <rect class="box-soft" x="245" y="40" width="200" height="110"/><text class="tx-l" x="345" y="90" style="font-size:26px;text-anchor:middle">stt</text><text class="tx-s" x="345" y="128" style="text-anchor:middle">ears</text>
+  <line class="line" x1="445" y1="95" x2="485" y2="95" marker-end="url(#arrow)"/>
+  <rect class="box" x="490" y="40" width="200" height="110"/><text class="tx-l" x="590" y="90" style="font-size:26px;text-anchor:middle">user</text><text class="tx-s" x="590" y="128" style="text-anchor:middle">aggregator</text>
+  <line class="line" x1="690" y1="95" x2="730" y2="95" marker-end="url(#arrow)"/>
+  <rect class="box-acc" x="735" y="40" width="250" height="110"/><text class="tx-l" x="860" y="90" style="font-size:26px;text-anchor:middle">CampusAgent</text><text class="tx-s" x="860" y="128" style="text-anchor:middle">brain (ours)</text>
+  <line class="line" x1="985" y1="95" x2="1025" y2="95" marker-end="url(#arrow)"/>
+  <rect class="box-soft" x="1030" y="40" width="200" height="110"/><text class="tx-l" x="1130" y="90" style="font-size:26px;text-anchor:middle">tts</text><text class="tx-s" x="1130" y="128" style="text-anchor:middle">mouth</text>
+  <line class="line" x1="1230" y1="95" x2="1270" y2="95" marker-end="url(#arrow)"/>
+  <rect class="box-soft" x="1275" y="40" width="200" height="110"/><text class="tx-l" x="1375" y="90" style="font-size:26px;text-anchor:middle">transport</text><text class="tx-s" x="1375" y="128" style="text-anchor:middle">output</text>
+  <line class="line" x1="1475" y1="95" x2="1515" y2="95" marker-end="url(#arrow)"/>
+  <rect class="box" x="1520" y="40" width="230" height="110"/><text class="tx-l" x="1635" y="90" style="font-size:26px;text-anchor:middle">assistant</text><text class="tx-s" x="1635" y="128" style="text-anchor:middle">aggregator</text>
+  <text class="tx-ex" x="345" y="215" style="text-anchor:middle">audio in, words out</text>
+  <text class="tx-ex" x="860" y="215" style="text-anchor:middle">conversation in, words out</text>
+  <text class="tx-ex" x="1375" y="215" style="text-anchor:middle">what you heard</text>
+  <text class="tx-ex" x="1635" y="215" style="text-anchor:middle">added to history</text>
+</svg><div class="takeaway"><span class="lbl">Why last?</span><span>The assistant aggregator sits <b>after</b> the speaker. If you interrupt, the sentences you never heard are never added to the history.</span></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 06 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Ears and mouth</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 2 · TODO 2 · 3 blanks</div>
+    <h2>Streaming this time, over <em>websockets</em></h2>
+    <div class="code" style="font-size:20px;padding:24px 56px;margin-top:22px">stt = DeepgramSTTService(api_key=..., settings=DeepgramSTTService.Settings(
+          model=<span class="k">"nova-3-general"</span>, keyterm=KEYTERMS, smart_format=True))
+tts = DeepgramTTSService(api_key=..., settings=DeepgramTTSService.Settings(
+          voice=<span class="k">"aura-2-thalia-en"</span>))</div><div class="cards cols-3" style="margin-top:24px"><div class="card "><div class="k">Day 1</div><h3>Same models</h3><p>Nova-3 and Aura-2, but each keeps one connection open for the whole call.</p></div><div class="card hot"><div class="k">Day 2</div><h3>Live results</h3><p>Interim words while you speak, like your <code>stream_clip()</code>.</p></div><div class="card "><div class="k">KEYTERMS</div><h3>Expect these words</h3><p>S101, Himal, Sharma, Deep Learning: from <code>campus.py</code>.</p></div></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 07 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Our brain</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 3 · TODO 3 · 2 blanks</div>
+    <h2>The agent as a <em>processor</em></h2>
+    <div class="code" style="font-size:19px;padding:24px 56px;margin-top:22px">async def process_frame(self, frame, direction):            
+    if isinstance(frame, LLMContextFrame):                  <span class="c"># the user's turn is over</span>
+        await self.reply(frame.context.get_messages())      
+    else: await self.push_frame(frame, direction)           <span class="c"># everything else passes through</span>
+                                                            
+async for piece, meta in agent.astream(run, config, stream_mode="messages"):
+    if meta.get("langgraph_node") == ___ and piece.text:    <span class="c"># the answer, not tool results</span>
+        await self.push_frame(___(piece.text))              <span class="c"># on to the mouth, at once</span></div><div class="ex-strip" style="margin-top:22px"><span class="lbl">Day 2</span> Each piece goes on the moment the model writes it, and the TTS starts on the first sentence. That is your <code>voice_turn_streamed()</code>.</div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 08 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Metrics</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 3 · read the terminal</div>
+    <h2>A stopwatch on <em>every</em> step</h2>
+    <table class="tbl"><tr><th>Log line</th><th class="acc">Means</th></tr><tr><td><code style='white-space:nowrap'>📊 [DeepgramSTTService#0] TTFB</code></td><td>end of speech to the final words</td></tr><tr><td><code style='white-space:nowrap'>📊 [CampusAgent#0] TTFB</code></td><td>conversation in to the agent's first word (tools included)</td></tr><tr><td><code style='white-space:nowrap'>📊 [DeepgramTTSService#0] TTFB</code></td><td>first words in to the first sound out</td></tr><tr><td><code style='white-space:nowrap'>VOICE-TO-VOICE: 1.4 s</code></td><td>the end of your turn to the first sound you hear</td></tr></table><div class="takeaway"><span class="lbl">Your numbers</span><span>Day 1 added the stages up. Live, they <b>overlap</b>. Compare your VOICE-TO-VOICE with Day 1's total.</span></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 09 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Barge-in</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 4 · interruptions</div>
+    <h2>Talk over it, and it <em>stops</em></h2>
+    <svg class="diagram" viewBox="0 0 1760 250" style="margin-top:24px">
+  <text class="tx-s" x="0" y="55" style="text-anchor:start">helper</text>
+  <rect class="box-soft" x="160" y="20" width="900" height="60"/><text class="tx-l" x="610" y="60" style="font-size:26px;text-anchor:middle">"The machine learning exam is on the 20th of Decem..."</text>
+  <rect class="box" x="1060" y="20" width="560" height="60" style="stroke-dasharray:8 8"/><text class="tx-s" x="1340" y="60" style="text-anchor:middle">never said, never saved</text>
+  <text class="tx-s" x="0" y="165" style="text-anchor:start">you</text>
+  <rect class="box-acc" x="1000" y="125" width="500" height="60"/><text class="tx-l" x="1285" y="165" style="font-size:26px;text-anchor:middle">"wait, and the AI exam?"</text>
+  <line class="line-acc" x1="1060" y1="10" x2="1060" y2="200"/>
+  <text class="tx-lbl" x="1060" y="235" style="text-anchor:middle">InterruptionFrame: the mouth stops, the agent's run is cancelled</text>
+</svg><div class="cards cols-3" style="margin-top:16px"><div class="card "><div class="k">1</div><h3>The VAD hears you</h3><p>Silero, every 20 ms: speech has started.</p></div><div class="card hot"><div class="k">2</div><h3>Everything stops</h3><p>Audio queue emptied; our <code>reply()</code> is cancelled mid-sentence.</p></div><div class="card "><div class="k">3</div><h3>History = what you heard</h3><p>Sentences you never heard are never saved, so the agent knows where you stopped it.</p></div></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 10 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>End of turn</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 5 · TODO 4 · 1 blank</div>
+    <h2>Day 2's punchline, <em>solved</em></h2>
+    <div class="code" style="font-size:20px;padding:24px 56px;margin-top:22px">turns = UserTurnStrategies(stop=[
+    TurnAnalyzerUserTurnStopStrategy(turn_analyzer=___)])   <span class="c"># Smart Turn v3: runs on your laptop</span>
+
+<span class="c"># Day 2&#39;s timer, to feel the difference:</span>
+<span class="c">#   SpeechTimeoutUserTurnStopStrategy(user_speech_timeout=0.3)</span></div><div class="cards cols-3" style="margin-top:24px"><div class="card "><div class="k">Silero VAD</div><h3>Is someone speaking?</h3><p>A tiny neural network, on your laptop. Yes or no, every 20 ms.</p></div><div class="card hot"><div class="k">Smart Turn</div><h3>Do they sound finished?</h3><p>A small model that listens to the last seconds of your voice, not the words.</p></div><div class="card "><div class="k">Try it</div><h3>"My exam is on... Thursday, I think."</h3><p>Does it wait through the pause?</p></div></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 11 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Voice-safe ids</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 6 · TODO 5 · 1 blank</div>
+    <h2>The ears write <em>S 101</em></h2>
+    <table class="tbl"><tr><th>The student says</th><th>The ears may write</th><th class="acc">After <code>clean_ids()</code></th></tr><tr><td>"S101"</td><td>S 101</td><td>S101</td></tr><tr><td>"S one zero one"</td><td>S one zero one</td><td>S101</td></tr><tr><td>"ess one oh one"</td><td>ess one oh one</td><td>S101</td></tr><tr><td>"the bus at 101"</td><td>the bus at 101</td><td>the bus at 101</td></tr></table><div class="takeaway"><span class="lbl">Two layers</span><span><b>Keyterms</b> make the ears expect S101. <b>Code</b> fixes what they still split, before the agent sees it.</span></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 12 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>A spoken yes</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 7 · TODO 6 · 3 blanks</div>
+    <h2>No money moves on a <em>maybe</em></h2>
+    <svg class="diagram" viewBox="0 0 1760 200" style="margin-top:20px">
+  <rect class="box" x="0" y="40" width="330" height="100"/><text class="tx-l" x="165" y="100" style="font-size:25px;text-anchor:middle">"Pay my lab fee"</text>
+  <line class="line" x1="330" y1="90" x2="380" y2="90" marker-end="url(#arrow)"/>
+  <rect class="box-soft" x="385" y="40" width="330" height="100"/><text class="tx-l" x="550" y="100" style="font-size:25px;text-anchor:middle">pay_fee: PAUSED</text>
+  <line class="line" x1="715" y1="90" x2="765" y2="90" marker-end="url(#arrow)"/>
+  <rect class="box-acc" x="770" y="40" width="460" height="100"/><text class="tx-l" x="1000" y="100" style="font-size:25px;text-anchor:middle">"Shall I pay 800 rupees ...?"</text>
+  <line class="line" x1="1230" y1="90" x2="1280" y2="90" marker-end="url(#arrow)"/>
+  <rect class="box-soft" x="1285" y="40" width="470" height="100"/><text class="tx-l" x="1520" y="100" style="font-size:25px;text-anchor:middle">parse_yes_no(next turn)</text>
+</svg><table class="tbl"><tr><th>They say</th><th><code>parse_yes_no()</code></th><th class="acc">Decision</th></tr><tr><td>"Yeah, go ahead."</td><td>yes</td><td><code>approve</code>: pay, then the receipt</td></tr><tr><td>"No wait." / "Yes, no, I mean no."</td><td>no</td><td><code>reject</code></td></tr><tr><td>"Hmm?" / "Pay it."</td><td>unclear</td><td><code>reject</code>: only a clear yes pays</td></tr></table><div class="ex-strip" style="margin-top:22px"><span class="lbl">Week 5, Day 4</span> The same <code>HumanInTheLoopMiddleware</code> pause. The person who approves is now the student, out loud.</div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 13 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Classwork 1</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Classwork 1 · about 12 minutes</div>
+    <h2>Feel the <em>turn rule</em></h2>
+    <div style="margin-top:10px"><div class="num-row" style="padding:12px 0"><div class="n" style="font-size:36px;width:56px">1</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:28px">Swap TODO 4 for <code>SpeechTimeoutUserTurnStopStrategy(user_speech_timeout=0.3)</code>. Restart.</div></div><div class="num-row" style="padding:12px 0"><div class="n" style="font-size:36px;width:56px">2</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:28px">Say: <i>"My exam is on... Thursday, I think."</i> and <i>"Is the library open on Saturday?"</i></div></div><div class="num-row" style="padding:12px 0"><div class="n" style="font-size:36px;width:56px">3</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:28px">Write down: cut off or not, and the VOICE-TO-VOICE time. Repeat with <code>1.5</code>, then with Smart Turn.</div></div></div><div class="takeaway"><span class="lbl">Done when</span><span>you have a 3-row table and can say which rule you would ship, with your numbers.</span></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 14 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Classwork 2</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Classwork 2 · about 12 minutes</div>
+    <h2><em>Unclear</em> should ask again</h2>
+    <div style="margin-top:10px"><div class="num-row" style="padding:12px 0"><div class="n" style="font-size:36px;width:56px">1</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:28px">Today, "hmm?" after <i>"Shall I pay?"</i> cancels the payment. Kind, but annoying.</div></div><div class="num-row" style="padding:12px 0"><div class="n" style="font-size:36px;width:56px">2</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:28px">In <code>reply()</code>: when <code>parse_yes_no(said)</code> is <code>"unclear"</code>, keep <code>self.paused</code>, say <i>"Sorry, was that a yes or a no?"</i>, and return.</div></div><div class="num-row" style="padding:12px 0"><div class="n" style="font-size:36px;width:56px">3</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:28px">Test it: "pay my lab fee", then "hmm", then "yes". One receipt, and only after the yes.</div></div></div><div class="takeaway"><span class="lbl">Never</span><span>Unclear must never pay. Asking again is the only other safe move.</span></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 15 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Your call</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">3 minutes with your neighbour</div>
+    <h2>Should this be <em>interruptible</em>?</h2>
+    <div class="cards cols-4" style="margin-top:24px"><div class="card hot"><div class="k">1</div><h3>"Shall I pay 800 rupees ...?"</h3><p>If the student talks over it, did they hear the amount?</p></div><div class="card "><div class="k">2</div><h3>A long list of books</h3><p>Let them cut in, or read to the end?</p></div><div class="card "><div class="k">3</div><h3>Two people near the mic</h3><p>Whose turn is it?</p></div><div class="card "><div class="k">4</div><h3>Who speaks first?</h3><p>The helper greets you. Should it?</p></div></div><div class="takeaway"><span class="lbl">Pipecat</span><span>Every one of these is a setting or a few lines: turn strategies, mute strategies, which frames can be interrupted.</span></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 16 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Wrap-up</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Day 3, done</div>
+    <h2>The helper is <em>live</em></h2>
+    <div class="cards cols-4" style="margin-top:24px"><div class="card "><div class="k">Pipeline</div><h3>Frames, processors</h3><p>Our agent is one processor among seven.</p></div><div class="card hot"><div class="k">Barge-in</div><h3>Stops at once</h3><p>History keeps only what was heard.</p></div><div class="card "><div class="k">Turns</div><h3>Smart Turn</h3><p>Listens to the voice, not a timer.</p></div><div class="card hot"><div class="k">Safety</div><h3>A spoken yes</h3><p>Clean ids, and only a clear yes pays.</p></div></div><div class="ex-strip" style="margin-top:22px"><span class="lbl">Next class</span> <b>Fine-tuning with LoRA</b>, in Colab: switch the runtime to a <b>T4 GPU</b> before class.</div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+</div><!-- /deck-stage -->
+</div><!-- /deck-viewport -->
+
+<div class="deck-controls">
+  <button id="btn-prev" aria-label="Previous">&larr;</button>
+  <span id="counter">01 / 16</span>
+  <button id="btn-next" aria-label="Next">&rarr;</button>
+  <button id="btn-theme">Theme (T)</button>
+  <button id="btn-notes">Questions (Q)</button>
+  <button id="btn-full">Full (F)</button>
+</div>
+<div class="notes-panel" id="notes-panel"></div>
+
+<script src="../assets/js/deck.js"></script>
+</body>
+</html>

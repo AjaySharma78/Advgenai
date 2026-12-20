@@ -5,7 +5,7 @@ A six-week hands-on course. Each week has four days. Open `index.html` to start.
 ## Folder structure
 ```
 Advgenai/
-├── index.html            main page: the 6 week cards (Weeks 1 and 2 are open)
+├── index.html            main page: the 6 week cards (all six open)
 ├── themes.html           the look of each of the six weeks side by side
 ├── .gitignore
 ├── assets/               shared by every page
@@ -45,8 +45,15 @@ Advgenai/
 │   ├── class-4.html · class-4.ipynb   Day 4: LangSmith tour, human in the loop, the launch checklist
 │   ├── assignment.ipynb  the weekly homework: five short tasks
 │   └── class-1 … class-4 _solution.ipynb and assignment_solution.ipynb   the finished notebooks (publish them after class)
-└── week-6/               Voice agents (not open yet)
-    └── audio/            four short test clips (16 kHz mono .wav) for the voice notebooks
+└── week-6/               Voice agents (theme: the recording booth)
+    ├── index.html        the 4 day rows (all four open)
+    ├── class-1.html · class-1.ipynb   Day 1: the voice loop (Deepgram speech to text, the LangChain helper, Aura-2 text to speech, a stopwatch)
+    ├── class-2.html · class-2.ipynb   Day 2: turns and speed (a VAD, endpointing, live streaming, speaking sentence by sentence)
+    ├── class-3.html · voice-agent/    Day 3: the helper live in Pipecat, on the student's laptop (starter project: bot.py, README)
+    ├── class-4.html · class-4.ipynb   Day 4: fine-tuning a small model with LoRA (Colab T4 GPU)
+    ├── assignment.ipynb  the weekly homework: five short tasks
+    ├── audio/            the four recorded questions the notebooks use (16 kHz mono .wav)
+    └── class-1 … class-4 _solution.ipynb and assignment_solution.ipynb   the finished notebooks (publish them after class)
 ```
 `assets/` is the one folder added on top of the layout you showed, so the CSS and JS are not copied into every page.
 
@@ -62,7 +69,7 @@ Colab opens notebooks straight from a **public GitHub repository**. The button l
 ```js
 var CONFIG = { github: "AjaySharma78/Advgenai", branch: "main" };
 ```
-Change `github` if your repository has a different name. Students add their key in Colab: the 🔑 **Secrets** panel, a secret named `GROQ_API_KEY`, and **Notebook access** switched on.
+Change `github` if your repository has a different name. Students add their key in Colab: the 🔑 **Secrets** panel, a secret named `GROQ_API_KEY`, and **Notebook access** switched on. Week 6 also needs `DEEPGRAM_API_KEY` (console.deepgram.com).
 
 ## Open the next day
 1. Add `class-2.html` and `class-2.ipynb` to `week-1/` (the same names, `class-N`).

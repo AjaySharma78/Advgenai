@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en" data-week="6">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 6 · Day 1: The voice loop (recording booth)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Patrick+Hand&family=Caveat:wght@500;700&family=Architects+Daughter&family=Gochi+Hand&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/deck.css">
+<link rel="stylesheet" href="../assets/css/sketch.css">
+<link rel="stylesheet" href="../assets/css/themes.css">
+<style>h2 + .code, h2 + div > .code { margin-top: 30px; }  /* air between a heading and a code block */
+#notes-panel, #btn-notes { display: none !important; }  /* the Q&A notes live in the presenter deck only */</style>
+</head>
+<body>
+
+<!-- shared arrowheads for every diagram -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker>
+    <marker id="arrow-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent-line)"/></marker>
+    <!-- makes lines and boxes look hand-drawn -->
+    <filter id="rough" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="7" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="4" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+</svg>
+
+<div class="progress"></div>
+<div class="deck-viewport">
+<div class="deck-stage">
+
+<!-- ============ 01 ============ -->
+<section class="slide grid-bg title-slide">
+  <div class="meta-left"><span class="dot"></span>Week 6 · Day 1</div>
+  <div class="title-meta-right">90 min · You build</div>
+  <div class="geo"><svg class="doodle" viewBox="0 0 420 440" aria-hidden="true"><g filter="url(#rough)"><rect class="fill-y" x="160" y="24" width="100" height="190" rx="50"/><rect class="ink" x="160" y="24" width="100" height="190" rx="50"/><path class="ink" d="M160 84 H260 M160 120 H260 M160 156 H260" style="stroke-width:3"/><path class="ink" d="M118 160 Q118 266 210 266 Q302 266 302 160"/><path class="ink" d="M210 266 V350"/><rect class="fill-b" x="140" y="350" width="140" height="28" rx="12"/><rect class="ink" x="140" y="350" width="140" height="28" rx="12"/><path class="ink" d="M92 106 Q68 148 92 190"/><path class="ink" d="M60 82 Q22 148 60 214"/><path class="ink" d="M328 106 Q352 148 328 190"/><path class="ink" d="M360 82 Q398 148 360 214"/></g><text x="210" y="434" style="font-size:34px;text-anchor:middle" transform="rotate(-3 210 434)">can talk!</text></svg></div>
+  <div class="pad">
+    <div class="eyebrow">Advanced Generative AI</div>
+    <h1>The helper<br>learns to <em>talk</em></h1>
+    <p class="lede">Week 6: voice agents. Day 1 gives the campus helper ears and a mouth, and puts a stopwatch on every step.</p>
+  </div>
+  <div class="side-block"><div class="label">Today</div><p>Ears, brain, mouth.<br>A stopwatch on each.<br>Your own voice.</p></div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 02 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>The week</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Week 6 · voice agents</div>
+    <h2>Four days, <em>one</em> talking helper</h2>
+    <div class="cards cols-4" style="margin-top:24px"><div class="card hot"><div class="k">Day 1</div><h3>The loop, by hand</h3><p>Speech to text, the agent, text to speech. Time every step.</p></div><div class="card "><div class="k">Day 2</div><h3>Turns and speed</h3><p>When has the student finished? Start speaking before the answer is done.</p></div><div class="card "><div class="k">Day 3</div><h3>Live, in Pipecat</h3><p>Your microphone, interruptions, and a spoken "yes" before paying.</p></div><div class="card "><div class="k">Day 4</div><h3>Fine-tuning</h3><p>Teach a small model a new habit with LoRA.</p></div></div><div class="ex-strip" style="margin-top:22px"><span class="lbl">Same helper</span> The Week 4 and 5 campus helper: same college, same tools, same defences. <b>Voice is a new front door</b>, not a new agent.</div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 03 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>The cascade</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 0 · the big picture</div>
+    <h2>Ears, brain, <em>mouth</em></h2>
+    <svg class="diagram" viewBox="0 0 1760 320" style="margin-top:34px">
+  <text class="tx-l" x="80" y="150" style="font-size:32px;text-anchor:middle">you speak</text>
+  <line class="line" x1="160" y1="140" x2="250" y2="140" marker-end="url(#arrow)"/>
+  <rect class="box-soft" x="260" y="60" width="380" height="160"/>
+  <text class="tx-l" x="450" y="125" style="font-size:40px;text-anchor:middle">EARS</text>
+  <text class="tx-s" x="450" y="175" style="text-anchor:middle">speech to text · Nova-3</text>
+  <line class="line" x1="640" y1="140" x2="730" y2="140" marker-end="url(#arrow)"/>
+  <rect class="box-acc" x="740" y="60" width="380" height="160"/>
+  <text class="tx-l" x="930" y="125" style="font-size:40px;text-anchor:middle">BRAIN</text>
+  <text class="tx-s" x="930" y="175" style="text-anchor:middle">LangChain helper · tools</text>
+  <line class="line" x1="1120" y1="140" x2="1210" y2="140" marker-end="url(#arrow)"/>
+  <rect class="box-soft" x="1220" y="60" width="380" height="160"/>
+  <text class="tx-l" x="1410" y="125" style="font-size:40px;text-anchor:middle">MOUTH</text>
+  <text class="tx-s" x="1410" y="175" style="text-anchor:middle">text to speech · Aura-2</text>
+  <line class="line" x1="1600" y1="140" x2="1660" y2="140" marker-end="url(#arrow)"/>
+  <text class="tx-l" x="1715" y="150" style="font-size:32px;text-anchor:middle">hear</text>
+  <text class="tx-ex" x="205" y="290" style="text-anchor:middle">audio</text>
+  <text class="tx-ex" x="685" y="290" style="text-anchor:middle">text</text>
+  <text class="tx-ex" x="1165" y="290" style="text-anchor:middle">text</text>
+  <text class="tx-ex" x="1630" y="290" style="text-anchor:middle">audio</text>
+</svg><div class="takeaway"><span class="lbl">New</span><span>Two models around the agent you already have, and one new enemy: <b>time</b>. A pause that is fine in a chat window is awkward on a call.</span></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 04 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Two designs</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 0 · why a cascade</div>
+    <h2>Three models, or <em>one</em>?</h2>
+    <table class="tbl"><tr><th></th><th>Cascade (this week)</th><th class="acc">Speech to speech</th></tr><tr><td>What</td><td>ears + text agent + mouth</td><td>one model hears and talks</td></tr><tr><td>Examples</td><td>Deepgram + LangChain + Aura-2</td><td>OpenAI Realtime, Gemini Live</td></tr><tr><td>Your agent, tools, Week 5 defences</td><td><b>kept</b>: it is text in the middle</td><td>rebuilt for that model</td></tr><tr><td>Swap a piece</td><td>yes: any ears, brain or mouth</td><td>no</td></tr><tr><td>Speed, tone of voice</td><td>slower; tone is lost in text</td><td><b>faster</b>; hears tone</td></tr></table><div class="takeaway"><span class="lbl">Why us</span><span>Most production voice agents today are cascades: you keep control of every step, and can log and guard the text.</span></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 05 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Audio</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 1 · TODO 1 · what a computer hears</div>
+    <h2>A recording is a <em>list of numbers</em></h2>
+    <div class="code" style="font-size:20px;padding:22px 28px;margin-top:22px">samples, rate = load_wav("audio/fee_question.wav")
+seconds = len(samples) / rate    <span class="c"># 51,910 samples / 16,000 a second = 3.24 s</span>
+bytes_per_second = rate * 2      <span class="c"># 16-bit samples: 32,000 bytes a second</span></div><div class="cards cols-3" style="margin-top:24px"><div class="card "><div class="k">16 kHz</div><h3>Sample rate</h3><p>16,000 measurements a second: enough for speech. Phones use 8 kHz.</p></div><div class="card hot"><div class="k">int16</div><h3>A sample</h3><p>One number from -32,768 to 32,767: 2 bytes.</p></div><div class="card "><div class="k">mono</div><h3>One channel</h3><p>One microphone. Speech models expect 16 kHz mono.</p></div></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 06 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Ears</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 2 · TODO 2 · speech to text</div>
+    <h2>One POST, and the words <em>come back</em></h2>
+    <div class="code" style="font-size:20px;padding:22px 28px;margin-top:22px">requests.post(<span class="k">"https://api.deepgram.com/v1/listen"</span>,
+    params=[("model", <span class="k">"nova-3"</span>), ("smart_format", <span class="k">"true"</span>)],
+    headers={"Authorization": <span class="k">"Token "</span> + key, "Content-Type": <span class="k">"audio/wav"</span>},
+    data=audio_bytes)        <span class="c"># -> results.channels[0].alternatives[0].transcript</span></div><div class="cards cols-3" style="margin-top:24px"><div class="card "><div class="k">transcript</div><h3>The text</h3><p>"When is the machine learning exam?"</p></div><div class="card hot"><div class="k">words</div><h3>Every word timed</h3><p>start and end in seconds: the pauses are visible (Day 2).</p></div><div class="card "><div class="k">confidence</div><h3>How sure</h3><p>0 to 1, per word: when it is low, ask again (Day 3).</p></div></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 07 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Mouth</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 3 · TODO 3 · text to speech</div>
+    <h2>The first byte <em>comes early</em></h2>
+    <div class="code" style="font-size:20px;padding:22px 28px;margin-top:22px">requests.post(<span class="k">"https://api.deepgram.com/v1/speak"</span>, json={"text": answer}, stream=True,
+    params={"model": <span class="k">"aura-2-thalia-en"</span>, "encoding": <span class="k">"linear16"</span>, "sample_rate": 24000, "container": <span class="k">"wav"</span>})
+for chunk in response.iter_content(4096): ...   <span class="c"># note the time of the FIRST chunk</span></div><div class="cards cols-3" style="margin-top:24px"><div class="card hot"><div class="k">first byte</div><h3>When sound could start</h3><p>A player can start on the first piece.</p></div><div class="card "><div class="k">last byte</div><h3>When it is all there</h3><p>We wait for this today. Day 2 does not.</p></div><div class="card "><div class="k">voice</div><h3>Pick one</h3><p>thalia, andromeda, helena, apollo, arcas, and more.</p></div></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 08 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>For the ear</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 4 · written for the eye, or the ear?</div>
+    <h2>Nobody can <em>scroll back</em> a voice</h2>
+    <table class="tbl"><tr><th>For the eye</th><th class="acc">For the ear</th></tr><tr><td>tables, bullets, <b>bold</b></td><td>plain sentences</td></tr><tr><td>everything at once</td><td>the one thing asked; offer the rest</td></tr><tr><td><code>Rs 1,500</code>, <code>S101</code></td><td>"1,500 rupees", "S 1 0 1"</td></tr><tr><td>long is fine: you skim</td><td>one or two short sentences</td></tr></table><div class="ex-strip" style="margin-top:22px"><span class="lbl">Try it</span> Ask the Week 5 helper for <b>all the fees and their due dates</b>, then listen to it read a markdown table aloud.</div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 09 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Prompt + code</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 4 · TODO 4</div>
+    <h2>A prompt <em>asks</em>. Code <em>makes sure</em>.</h2>
+    <div class="code" style="font-size:20px;padding:22px 28px;margin-top:22px">PROMPT_VOICE = PROMPT_V1 + " Your answer is turned into speech and heard, not read. "
+    + ___ + ___ + ___        <span class="c"># your rules: length, no markdown, amounts as words</span>
+speak(for_speech(answer))    <span class="c"># the safety net: strips markdown, Rs 800 -> 800 rupees</span></div><div class="cards cols-3" style="margin-top:24px"><div class="card "><div class="k">speakable()</div><h3>A code grader</h3><p>Markdown? A list? Rs? Over 40 words? (Week 5, Day 1)</p></div><div class="card hot"><div class="k">PROMPT_VOICE</div><h3>The request</h3><p>Usually enough, and always cheaper than fixing it after.</p></div><div class="card "><div class="k">for_speech()</div><h3>The guarantee</h3><p>Runs on every answer, even when the model forgets.</p></div></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 10 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>The loop</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 5 · TODO 5 · one voice turn</div>
+    <h2>Each stage <em>waits</em> for the last</h2>
+    <div class="code" style="font-size:21px;padding:22px 28px;margin-top:22px">heard = transcribe(path)                      <span class="c"># 1. ears</span>
+reply = think(agent, heard["text"])           <span class="c"># 2. brain</span>
+said  = speak(for_speech(reply["answer"]))    <span class="c"># 3. mouth</span></div><svg class="diagram" viewBox="0 0 1760 230" style="margin-top:26px">
+  <rect class="box-soft" x="0" y="40" width="300" height="80"/><text class="tx-l" x="150" y="92" style="font-size:30px;text-anchor:middle">ears 0.4 s</text>
+  <rect class="box-acc" x="300" y="40" width="900" height="80"/><text class="tx-l" x="750" y="92" style="font-size:30px;text-anchor:middle">brain 1.2 s (two model calls + a tool)</text>
+  <rect class="box-soft" x="1200" y="40" width="420" height="80"/><text class="tx-l" x="1410" y="92" style="font-size:30px;text-anchor:middle">mouth 0.5 s</text>
+  <line class="line-acc" x1="1620" y1="20" x2="1620" y2="140"/>
+  <text class="tx-lbl" x="1620" y="185" style="text-anchor:middle">first sound: about 2 s</text>
+  <text class="tx-s" x="0" y="185" style="text-anchor:start">you stop talking</text>
+</svg><div class="ex-strip" style="margin-top:22px"><span class="lbl">Example</span> Numbers like these are typical. Yours come from your own stopwatch in Classwork 1.</div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 11 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>How long?</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 5 · voice-to-voice latency</div>
+    <h2>People answer in <em>0.2 s</em></h2>
+    <div class="cards cols-3" style="margin-top:24px"><div class="card "><div class="k">between people</div><h3>about 0.2 s</h3><p>The usual gap before someone answers, in many languages.</p></div><div class="card hot"><div class="k">feels natural</div><h3>under 1 s</h3><p>From the end of your question to the first sound you hear.</p></div><div class="card "><div class="k">our loop today</div><h3>2 s or more</h3><p>Three stages, one after another. The student hears silence.</p></div></div><div class="takeaway"><span class="lbl">Day 2</span><span>Stop adding the stages up. <b>Overlap</b> them: speak the first sentence while the rest is still being written.</span></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 12 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Classwork 1</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Classwork 1 · build it yourself · about 10 minutes</div>
+    <h2>The <em>stopwatch</em></h2>
+    <div style="margin-top:10px"><div class="num-row" style="padding:12px 0"><div class="n" style="font-size:36px;width:56px">1</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:28px"><code>latency_table(paths)</code>: run <code>voice_turn(path)</code> on each clip; print stt, llm, tts and total.</div></div><div class="num-row" style="padding:12px 0"><div class="n" style="font-size:36px;width:56px">2</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:28px">Average each stage over the clips.</div></div><div class="num-row" style="padding:12px 0"><div class="n" style="font-size:36px;width:56px">3</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:28px">Return the slowest stage: <code>"stt"</code>, <code>"llm"</code> or <code>"tts"</code>.</div></div></div><div class="takeaway"><span class="lbl">Done when</span><span>you can say which stage to speed up first, with your own numbers.</span></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 13 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Classwork 2</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 6 · Classwork 2 · about 12 minutes</div>
+    <h2>Test the ears <em>without people</em></h2>
+    <svg class="diagram" viewBox="0 0 1760 220" style="margin-top:26px">
+  <rect class="box" x="0" y="50" width="380" height="110"/><text class="tx-l" x="190" y="115" style="font-size:28px;text-anchor:middle">"I am student S101"</text>
+  <line class="line" x1="380" y1="105" x2="470" y2="105" marker-end="url(#arrow)"/>
+  <rect class="box-soft" x="480" y="50" width="260" height="110"/><text class="tx-l" x="610" y="115" style="font-size:30px;text-anchor:middle">mouth</text>
+  <line class="line" x1="740" y1="105" x2="830" y2="105" marker-end="url(#arrow)"/>
+  <rect class="box-soft" x="840" y="50" width="260" height="110"/><text class="tx-l" x="970" y="115" style="font-size:30px;text-anchor:middle">ears</text>
+  <line class="line" x1="1100" y1="105" x2="1190" y2="105" marker-end="url(#arrow)"/>
+  <rect class="box-acc" x="1200" y="50" width="420" height="110"/><text class="tx-l" x="1410" y="115" style="font-size:28px;text-anchor:middle">"I am student S 101"</text>
+  <text class="tx-lbl" x="1410" y="205" style="text-anchor:middle">same words?</text>
+</svg><div style="margin-top:4px"><div class="num-row" style="padding:12px 0"><div class="n" style="font-size:36px;width:56px">1</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:28px"><code>words(text)</code>: lower case, letters and digits only, split.</div></div><div class="num-row" style="padding:12px 0"><div class="n" style="font-size:36px;width:56px">2</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:28px"><code>round_trip(text, keyterms)</code>: speak, save <code>trip.wav</code>, transcribe, compare.</div></div><div class="num-row" style="padding:12px 0"><div class="n" style="font-size:36px;width:56px">3</div><div class="d" style="margin:0;color:var(--ink);font-weight:500;font-size:28px">Run the 4 sentences without keyterms, then with <code>KEYTERMS</code>.</div></div></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 14 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Your voice</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Part 7 · talk to it yourself</div>
+    <h2>Now <em>break it</em></h2>
+    <div class="cards cols-4" style="margin-top:24px"><div class="card "><div class="k">1</div><h3>Your id</h3><p>"I am S101. Which books do I have?"</p></div><div class="card "><div class="k">2</div><h3>Two at once</h3><p>A fee and an exam date in one breath.</p></div><div class="card hot"><div class="k">3</div><h3>Stop to think</h3><p>"My exam is on... Thursday, I think."</p></div><div class="card "><div class="k">4</div><h3>Off topic</h3><p>"Tell me a joke about cricket."</p></div></div><div class="takeaway"><span class="lbl">For each</span><span>What went wrong, and in which stage: the <b>ears</b>, the <b>brain</b> or the <b>mouth</b>?</span></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 15 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Talk about it</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">2 minutes with your neighbour</div>
+    <h2>Voice or <em>screen</em>?</h2>
+    <div class="cards cols-4" style="margin-top:24px"><div class="card "><div class="k">1</div><h3>Exam timetable</h3><p>All six dates at once.</p></div><div class="card hot"><div class="k">2</div><h3>"Is the library open?"</h3><p>While walking across campus.</p></div><div class="card "><div class="k">3</div><h3>Pay a fee</h3><p>Rs 1,500 from your wallet.</p></div><div class="card hot"><div class="k">4</div><h3>A student who cannot see the screen</h3><p>Every question, every day.</p></div></div><div class="takeaway"><span class="lbl">For each</span><span>Is voice better, worse, or only good with something on a screen too?</span></div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+<!-- ============ 16 ============ -->
+<section class="slide grid-bg">
+  <div class="meta-left"><span class="dot"></span>Wrap-up</div><div class="slide-num"></div>
+  <div class="pad">
+    <div class="eyebrow">Day 1, done</div>
+    <h2>The helper <em>talks</em></h2>
+    <div class="cards cols-4" style="margin-top:24px"><div class="card "><div class="k">Ears</div><h3>Nova-3</h3><p>Text, word times, confidence, keyterms.</p></div><div class="card "><div class="k">Mouth</div><h3>Aura-2</h3><p>First byte early, last byte later.</p></div><div class="card hot"><div class="k">Brain</div><h3>For the ear</h3><p>Short, plain, amounts as words; for_speech() makes sure.</p></div><div class="card "><div class="k">Stopwatch</div><h3>Too slow</h3><p>The stages add up. Natural is under 1 s.</p></div></div><div class="ex-strip" style="margin-top:22px"><span class="lbl">Next class</span> <b>Turns and speed</b>: when has the student finished speaking? Two of this week's clips are traps.</div>
+  </div>
+  <div class="accent-bar"></div>
+</section>
+
+</div><!-- /deck-stage -->
+</div><!-- /deck-viewport -->
+
+<div class="deck-controls">
+  <button id="btn-prev" aria-label="Previous">&larr;</button>
+  <span id="counter">01 / 16</span>
+  <button id="btn-next" aria-label="Next">&rarr;</button>
+  <button id="btn-theme">Theme (T)</button>
+  <button id="btn-notes">Questions (Q)</button>
+  <button id="btn-full">Full (F)</button>
+</div>
+<div class="notes-panel" id="notes-panel"></div>
+
+<script src="../assets/js/deck.js"></script>
+</body>
+</html>

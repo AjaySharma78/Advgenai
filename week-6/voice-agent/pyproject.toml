@@ -1,0 +1,12 @@
+[project]
+name = "campus-voice-agent"
+version = "0.1.0"
+description = "Week 6, Day 3: the campus helper, live, in Pipecat"
+requires-python = ">=3.11"
+dependencies = [
+    "pipecat-ai[deepgram,silero,webrtc,runner]==1.19.0",
+    "langchain>=1.7,<2",
+    "langchain-groq>=1.2,<2",
+    "langgraph>=1.3,<2",
+    "python-dotenv>=1.0",
+]

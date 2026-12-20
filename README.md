@@ -45,7 +45,8 @@ Advgenai/
 │   ├── class-4.html · class-4.ipynb   Day 4: LangSmith tour, human in the loop, the launch checklist
 │   ├── assignment.ipynb  the weekly homework: five short tasks
 │   └── class-1 … class-4 _solution.ipynb and assignment_solution.ipynb   the finished notebooks (publish them after class)
-└── week-6/               empty for now
+└── week-6/               Voice agents (not open yet)
+    └── audio/            four short test clips (16 kHz mono .wav) for the voice notebooks
 ```
 `assets/` is the one folder added on top of the layout you showed, so the CSS and JS are not copied into every page.
 
